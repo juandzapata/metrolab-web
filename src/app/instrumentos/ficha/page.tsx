@@ -4,8 +4,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
-import { fmt } from "@/lib/calc";
-import { CalBadge, EstadoBadge, fechaLarga } from "@/components/ui";
+import { fmt, hoyISO } from "@/lib/calc";
+import { CalBadge, EstadoBadge, Icon, Magnitud, ReglaCalibracion, fechaLarga, numeroEnsayo, tono } from "@/components/ui";
 
 function Ficha() {
   const router = useRouter();
@@ -17,7 +17,10 @@ function Ficha() {
   if (!inst)
     return (
       <p className="muted">
-        No se encontró el instrumento. <Link href="/instrumentos" className="link">Volver a instrumentos</Link>
+        No se encontró el instrumento.{" "}
+        <Link href="/instrumentos" className="link">
+          Volver a instrumentos
+        </Link>
       </p>
     );
 
@@ -36,14 +39,18 @@ function Ficha() {
 
   const filas: [string, React.ReactNode][] = [
     ["Categoría", inst.categoria],
-    ["Magnitud", `${inst.magnitud} (${inst.unidad})`],
+    ["Magnitud", <Magnitud key="m" nombre={inst.magnitud} unidad={inst.unidad} />],
     [
       "Rango",
-      inst.rangoMin !== undefined || inst.rangoMax !== undefined
-        ? `${fmt(inst.rangoMin)} a ${fmt(inst.rangoMax)} ${inst.unidad}`
-        : "—",
+      inst.rangoMin !== undefined || inst.rangoMax !== undefined ? (
+        <span className="num">
+          {fmt(inst.rangoMin)} a {fmt(inst.rangoMax)} {inst.unidad}
+        </span>
+      ) : (
+        "—"
+      ),
     ],
-    ["Resolución", inst.resolucion !== undefined ? `${fmt(inst.resolucion)} ${inst.unidad}` : "—"],
+    ["Resolución", inst.resolucion !== undefined ? <span className="num">{fmt(inst.resolucion)} {inst.unidad}</span> : "—"],
     ["Error del fabricante", inst.errorFabricante || "—"],
     ["Ubicación", inst.ubicacion || "—"],
     ["Marca / modelo", [inst.marca, inst.modelo].filter(Boolean).join(" · ") || "—"],
@@ -51,97 +58,109 @@ function Ficha() {
   ];
 
   return (
-    <div className="space-y-5">
-      <Link href="/instrumentos" className="link text-sm">
-        ← Instrumentos
+    <div className={`${tono(inst.categoria)} rise space-y-10`}>
+      <Link href="/instrumentos" className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
+        <Icon name="back" className="h-3.5 w-3.5" />
+        Instrumentos
       </Link>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="font-mono text-sm text-slate-500">{inst.codigo}</div>
+
+      <header className="flex flex-wrap items-end justify-between gap-6">
+        <div className="min-w-0">
           <h1 className="h1">{inst.nombre}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <span className="mono text-[14px] text-ink-3">{inst.codigo}</span>
+            <Magnitud nombre={inst.magnitud} unidad={inst.unidad} />
             <EstadoBadge estado={inst.estado} />
-            {inst.archivado && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">Archivado</span>}
+            {inst.archivado && <span className="rounded-full bg-paper-2 px-2.5 py-0.5 text-xs text-ink-2">Archivado</span>}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {!inst.archivado && (
-            <Link href={`/ensayos/nuevo?instrumento=${id}`} className="btn btn-primary">
+            <Link href={`/ensayos/nuevo?instrumento=${id}`} className="btn btn-tone">
+              <Icon name="plus" className="h-3.5 w-3.5" />
               Nuevo ensayo
             </Link>
           )}
           <Link href={`/instrumentos/editar?id=${id}`} className="btn">
+            <Icon name="edit" className="h-3.5 w-3.5" />
             Editar
           </Link>
           {inst.archivado ? (
             <button className="btn" onClick={() => db.instrumentos.update(id, { archivado: false })}>
+              <Icon name="restore" className="h-3.5 w-3.5" />
               Restaurar
             </button>
           ) : (
-            <button className="btn btn-danger" onClick={quitar} disabled={ensayos === undefined}>
+            <button className="btn btn-danger ml-4" onClick={quitar} disabled={ensayos === undefined}>
+              <Icon name={tieneEnsayos ? "archive" : "trash"} className="h-3.5 w-3.5" />
               {tieneEnsayos ? "Archivar" : "Eliminar"}
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <section className="card md:col-span-2">
+      <section className="panel p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="h2">Calibración</h2>
+          <CalBadge proxima={inst.proximaCalibracion} />
+        </div>
+        <div className="mt-5">
+          <ReglaCalibracion ultima={inst.ultimaCalibracion} proxima={inst.proximaCalibracion} hoy={hoyISO()} grande />
+        </div>
+        <dl className="mt-4 grid grid-cols-3 gap-4 text-sm">
+          <div>
+            <dt className="text-ink-3">Última</dt>
+            <dd className="mt-0.5 font-medium">{fechaLarga(inst.ultimaCalibracion)}</dd>
+          </div>
+          <div className="text-center">
+            <dt className="text-ink-3">Intervalo</dt>
+            <dd className="mt-0.5 font-medium">{inst.intervaloMeses ? `${inst.intervaloMeses} meses` : "—"}</dd>
+          </div>
+          <div className="text-right">
+            <dt className="text-ink-3">Próxima</dt>
+            <dd className="mt-0.5 font-medium">{fechaLarga(inst.proximaCalibracion)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div className="grid gap-10 lg:grid-cols-[5fr_7fr]">
+        <section>
           <h2 className="h2">Ficha técnica</h2>
-          <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+          <dl className="mt-3">
             {filas.map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-slate-500">{k}</dt>
+              <div key={k} className="grid grid-cols-[9.5rem_1fr] gap-3 border-t border-rule py-2.5 text-[14.5px]">
+                <dt className="text-ink-3">{k}</dt>
                 <dd className="font-medium">{v}</dd>
               </div>
             ))}
           </dl>
-          {inst.observaciones && (
-            <p className="mt-4 border-t border-slate-100 pt-3 text-sm text-slate-700">{inst.observaciones}</p>
+          {inst.observaciones && <p className="mt-4 rounded-xl bg-paper-2 px-4 py-3 text-sm text-ink-2">{inst.observaciones}</p>}
+        </section>
+
+        <section>
+          <h2 className="h2">Ensayos con este instrumento</h2>
+          {ensayos?.length ? (
+            <ul className="mt-3">
+              {ensayos.map((e) => (
+                <li key={e.id}>
+                  <Link
+                    href={`/ensayos/ver?id=${e.id}`}
+                    className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 border-t border-rule py-3 text-[14.5px]"
+                  >
+                    <span className="mono text-[12px] text-ink-3">{numeroEnsayo(e.id)}</span>
+                    <span className="truncate font-medium group-hover:text-tone">{e.titulo}</span>
+                    <span className="text-[13px] text-ink-3">
+                      {fechaLarga(e.fecha)} · {e.lecturas.length} {e.lecturas.length === 1 ? "lectura" : "lecturas"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted mt-3 border-t border-rule pt-4">Aún no se ha usado en ensayos.</p>
           )}
         </section>
-
-        <section className="card">
-          <h2 className="h2">Calibración</h2>
-          <div className="mt-2">
-            <CalBadge proxima={inst.proximaCalibracion} />
-          </div>
-          <dl className="mt-3 space-y-2 text-sm">
-            <div>
-              <dt className="text-slate-500">Última</dt>
-              <dd className="font-medium">{fechaLarga(inst.ultimaCalibracion)}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500">Intervalo</dt>
-              <dd className="font-medium">{inst.intervaloMeses ? `${inst.intervaloMeses} meses` : "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-slate-500">Próxima</dt>
-              <dd className="font-medium">{fechaLarga(inst.proximaCalibracion)}</dd>
-            </div>
-          </dl>
-        </section>
       </div>
-
-      <section className="card">
-        <h2 className="h2">Ensayos con este instrumento</h2>
-        {ensayos?.length ? (
-          <ul className="mt-2 divide-y divide-slate-100">
-            {ensayos.map((e) => (
-              <li key={e.id}>
-                <Link href={`/ensayos/ver?id=${e.id}`} className="flex flex-wrap justify-between gap-2 py-2 text-sm hover:text-teal-800">
-                  <span>{e.titulo}</span>
-                  <span className="text-slate-500">
-                    {fechaLarga(e.fecha)} · {e.lecturas.length} {e.lecturas.length === 1 ? "lectura" : "lecturas"}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted mt-2">Aún no se ha usado en ensayos.</p>
-        )}
-      </section>
     </div>
   );
 }

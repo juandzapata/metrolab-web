@@ -12,8 +12,8 @@ import {
   type EstadoOperativo,
   type Instrumento,
 } from "@/lib/db";
-import { fmt, parseNum, sumarMeses } from "@/lib/calc";
-import { Field, fechaLarga } from "@/components/ui";
+import { fmt, hoyISO, parseNum, sumarMeses } from "@/lib/calc";
+import { Field, Icon, ReglaCalibracion, fechaLarga, tono } from "@/components/ui";
 
 type Form = Record<
   | "codigo" | "nombre" | "categoria" | "magnitud" | "unidad" | "rangoMin" | "rangoMax" | "resolucion"
@@ -107,18 +107,23 @@ function Editor() {
   }
 
   return (
-    <form onSubmit={guardar} className="space-y-5" noValidate>
+    <form onSubmit={guardar} className={`${tono(f.categoria || f.magnitud)} rise mx-auto max-w-3xl space-y-6`} noValidate>
       <div>
-        <Link href={id ? `/instrumentos/ficha?id=${id}` : "/instrumentos"} className="link text-sm">
-          ← Volver
+        <Link
+          href={id ? `/instrumentos/ficha?id=${id}` : "/instrumentos"}
+          className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink"
+        >
+          <Icon name="back" className="h-3.5 w-3.5" />
+          Volver
         </Link>
-        <h1 className="h1 mt-1">{id ? "Editar instrumento" : "Registrar instrumento"}</h1>
+        <h1 className="h1 mt-3">{id ? "Editar instrumento" : "Registrar instrumento"}</h1>
+        <p className="muted mt-2">Los campos con * son obligatorios. El color sigue a la categoría que elijas.</p>
       </div>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
+      <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-7">
         <h2 className="h2 sm:col-span-2">Identificación</h2>
         <Field label="Código único *" error={errores.codigo} hint="Ejemplo: TER-002">
-          <input className="input font-mono" value={f.codigo} onChange={set("codigo")} aria-invalid={!!errores.codigo} />
+          <input className="input mono" value={f.codigo} onChange={set("codigo")} aria-invalid={!!errores.codigo} />
         </Field>
         <Field label="Nombre *" error={errores.nombre}>
           <input className="input" value={f.nombre} onChange={set("nombre")} aria-invalid={!!errores.nombre} />
@@ -154,7 +159,7 @@ function Editor() {
         </Field>
       </section>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
+      <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-7">
         <h2 className="h2 sm:col-span-2">Características metrológicas</h2>
         <Field label="Magnitud *" error={errores.magnitud}>
           <select
@@ -186,7 +191,7 @@ function Editor() {
         </Field>
       </section>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
+      <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-7">
         <h2 className="h2 sm:col-span-2">Calibración</h2>
         <Field label="Última calibración" error={errores.ultimaCalibracion}>
           <input type="date" className="input" value={f.ultimaCalibracion} onChange={set("ultimaCalibracion")} aria-invalid={!!errores.ultimaCalibracion} />
@@ -194,16 +199,21 @@ function Editor() {
         <Field label="Intervalo de calibración (meses)" error={errores.intervaloMeses}>
           <input className="input" inputMode="numeric" value={f.intervaloMeses} onChange={set("intervaloMeses")} aria-invalid={!!errores.intervaloMeses} />
         </Field>
-        <p className="text-sm text-slate-600 sm:col-span-2">
-          Próxima calibración: <strong>{proxima ? fechaLarga(proxima) : "sin fecha"}</strong>
-          <span className="text-slate-500"> (se calcula con la última fecha y el intervalo)</span>
-        </p>
+        <div className="rounded-xl bg-paper-2 p-4 sm:col-span-2">
+          <p className="text-sm text-ink-2">
+            Próxima calibración: <strong className="text-ink">{proxima ? fechaLarga(proxima) : "sin fecha"}</strong>
+            <span className="text-ink-3"> (se calcula con la última fecha y el intervalo)</span>
+          </p>
+          <div className="mt-3">
+            <ReglaCalibracion ultima={f.ultimaCalibracion || undefined} proxima={proxima} hoy={hoyISO()} grande />
+          </div>
+        </div>
         <Field label="Observaciones" className="sm:col-span-2">
           <textarea className="input" rows={3} value={f.observaciones} onChange={set("observaciones")} />
         </Field>
       </section>
 
-      <div className="flex gap-2">
+      <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-rule bg-[color-mix(in_oklab,var(--paper)_92%,transparent)] px-4 py-3 backdrop-blur-md sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <button className="btn btn-primary" disabled={guardando}>
           Guardar
         </button>

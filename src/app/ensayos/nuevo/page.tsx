@@ -4,8 +4,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, MAGNITUDES, ESTADOS_OPERATIVOS, type Ensayo } from "@/lib/db";
-import { fmt, hoyISO, parseLecturas, parseNum } from "@/lib/calc";
-import { Field } from "@/components/ui";
+import { estadisticas, fmt, hoyISO, parseLecturas, parseNum } from "@/lib/calc";
+import { Field, Icon, Magnitud, tono } from "@/components/ui";
+import SeriesPlot from "@/components/SeriesPlot";
+import Ledger from "@/components/Ledger";
 
 type Form = {
   titulo: string;
@@ -117,123 +119,154 @@ function Nuevo() {
     router.push(`/ensayos/ver?id=${id}`);
   }
 
+  const st = valores.length ? estadisticas(valores) : undefined;
+  const refOk = referencia !== undefined && !Number.isNaN(referencia) ? referencia : undefined;
+  const volver = desde ? `/ensayos/ver?id=${desde}` : "/ensayos";
+
   return (
-    <form onSubmit={guardar} className="space-y-5" noValidate>
+    <form onSubmit={guardar} className={`${tono(f.magnitud)} rise space-y-8`} noValidate>
       <div>
-        <Link href={desde ? `/ensayos/ver?id=${desde}` : "/ensayos"} className="link text-sm">
-          ← Volver
+        <Link href={volver} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
+          <Icon name="back" className="h-3.5 w-3.5" />
+          Volver
         </Link>
-        <h1 className="h1 mt-1">{desde ? "Modificar en una copia" : "Nuevo ensayo"}</h1>
-        {desde && (
-          <p className="muted mt-1">
-            Los cambios se guardan como un ensayo nuevo. El ensayo original no se modifica.
-          </p>
-        )}
+        <h1 className="h1 mt-3">{desde ? "Modificar en una copia" : "Nuevo ensayo"}</h1>
+        <p className="muted mt-2 max-w-[60ch]">
+          {desde
+            ? "Los cambios se guardan como un ensayo nuevo. El ensayo original no se modifica."
+            : "Escribe o pega las lecturas: la gráfica y los cálculos se actualizan mientras escribes."}
+        </p>
       </div>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
-        <Field label="Título *" error={errores.titulo} className="sm:col-span-2">
-          <input className="input" value={f.titulo} onChange={set("titulo")} aria-invalid={!!errores.titulo} placeholder="Ejemplo: Temperatura del baño termostático" />
-        </Field>
-        <Field label="Fecha *" error={errores.fecha}>
-          <input type="date" className="input" value={f.fecha} onChange={set("fecha")} aria-invalid={!!errores.fecha} />
-        </Field>
-        <Field label="Magnitud *" error={errores.magnitud}>
-          <select
-            className="input"
-            value={f.magnitud}
-            aria-invalid={!!errores.magnitud}
-            onChange={(e) => {
-              const m = e.target.value;
-              setF((p) => ({
-                ...p,
-                magnitud: m,
-                unidad: MAGNITUDES[m] ?? p.unidad,
-                instrumentoId: elegido && elegido.magnitud !== m ? "" : p.instrumentoId,
-              }));
-            }}
-          >
-            <option value="">Seleccione…</option>
-            {Object.keys(MAGNITUDES).map((m) => (
-              <option key={m}>{m}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Instrumento (opcional)" hint={f.magnitud ? `Se muestran los de ${f.magnitud.toLowerCase()}.` : undefined}>
-          <select className="input" value={f.instrumentoId} onChange={(e) => elegirInstrumento(e.target.value)}>
-            <option value="">Sin instrumento / datos del profesor</option>
-            {disponibles.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.codigo} · {i.nombre}
-                {i.estado !== "operativo" ? ` (${ESTADOS_OPERATIVOS[i.estado].toLowerCase()})` : ""}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Unidad *" error={errores.unidad}>
-          <input className="input" value={f.unidad} onChange={set("unidad")} aria-invalid={!!errores.unidad} />
-        </Field>
-        {elegido && elegido.estado !== "operativo" && (
-          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:col-span-2">
-            Este instrumento figura como {ESTADOS_OPERATIVOS[elegido.estado].toLowerCase()}.
-          </p>
-        )}
-      </section>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+        <div className="min-w-0 space-y-6">
+          <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-6">
+            <Field label="Título *" error={errores.titulo} className="sm:col-span-2">
+              <input className="input" value={f.titulo} onChange={set("titulo")} aria-invalid={!!errores.titulo} placeholder="Ejemplo: Temperatura del baño termostático" />
+            </Field>
+            <Field label="Fecha *" error={errores.fecha}>
+              <input type="date" className="input" value={f.fecha} onChange={set("fecha")} aria-invalid={!!errores.fecha} />
+            </Field>
+            <Field label="Magnitud *" error={errores.magnitud}>
+              <select
+                className="input"
+                value={f.magnitud}
+                aria-invalid={!!errores.magnitud}
+                onChange={(e) => {
+                  const m = e.target.value;
+                  setF((p) => ({
+                    ...p,
+                    magnitud: m,
+                    unidad: MAGNITUDES[m] ?? p.unidad,
+                    instrumentoId: elegido && elegido.magnitud !== m ? "" : p.instrumentoId,
+                  }));
+                }}
+              >
+                <option value="">Seleccione…</option>
+                {Object.keys(MAGNITUDES).map((m) => (
+                  <option key={m}>{m}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Instrumento (opcional)" hint={f.magnitud ? `Se muestran los de ${f.magnitud.toLowerCase()}.` : undefined}>
+              <select className="input" value={f.instrumentoId} onChange={(e) => elegirInstrumento(e.target.value)}>
+                <option value="">Sin instrumento / datos del profesor</option>
+                {disponibles.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.codigo} · {i.nombre}
+                    {i.estado !== "operativo" ? ` (${ESTADOS_OPERATIVOS[i.estado].toLowerCase()})` : ""}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Unidad *" error={errores.unidad}>
+              <input className="input" value={f.unidad} onChange={set("unidad")} aria-invalid={!!errores.unidad} />
+            </Field>
+            {elegido && elegido.estado !== "operativo" && (
+              <p className="flex items-start gap-2 rounded-xl bg-[color-mix(in_oklab,var(--warn)_10%,white)] px-3.5 py-2.5 text-sm text-[color-mix(in_oklab,var(--warn)_70%,black)] sm:col-span-2">
+                <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+                Este instrumento figura como {ESTADOS_OPERATIVOS[elegido.estado].toLowerCase()}.
+              </p>
+            )}
+          </section>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
-        <Field
-          label={`Lecturas en orden de adquisición *${f.unidad ? ` (${f.unidad})` : ""}`}
-          error={errores.lecturas}
-          hint="Una por línea, o separadas por espacio, «;» o «/». Puede pegar los datos del profesor."
-          className="sm:col-span-2"
-        >
-          <textarea
-            className="input font-mono"
-            rows={6}
-            value={f.lecturas}
-            onChange={set("lecturas")}
-            aria-invalid={!!errores.lecturas}
-            placeholder={"28,1\n28,3\n28,2"}
-          />
-        </Field>
-        <p className="-mt-2 text-sm text-slate-600 sm:col-span-2">
-          {valores.length} {valores.length === 1 ? "lectura válida" : "lecturas válidas"}
-          {invalidos.length > 0 && <span className="text-red-700"> · no válidas: {invalidos.join(", ")}</span>}
-        </p>
+          <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-6">
+            <Field
+              label={`Lecturas en orden de adquisición *${f.unidad ? ` (${f.unidad})` : ""}`}
+              error={errores.lecturas}
+              hint="Una por línea, o separadas por espacio, «;» o «/». Puedes pegar los datos del profesor."
+              className="sm:col-span-2"
+            >
+              <textarea
+                className="input mono min-h-40 leading-relaxed"
+                rows={6}
+                value={f.lecturas}
+                onChange={set("lecturas")}
+                aria-invalid={!!errores.lecturas}
+                placeholder={"28,1\n28,3\n28,2"}
+              />
+            </Field>
+            <p className="-mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-2 sm:col-span-2" aria-live="polite">
+              <span className="inline-flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-full ${valores.length ? "bg-tone" : "bg-rule-strong"}`} aria-hidden />
+                {valores.length} {valores.length === 1 ? "lectura válida" : "lecturas válidas"}
+              </span>
+              {invalidos.length > 0 && <span className="text-bad">· no válidas: {invalidos.join(", ")}</span>}
+            </p>
 
-        <Field label={`Valor de referencia (opcional)${f.unidad ? ` (${f.unidad})` : ""}`} error={errores.referencia} hint="Valor del patrón o valor convencional, si el ejercicio lo incluye.">
-          <input className="input" inputMode="decimal" value={f.referencia} onChange={set("referencia")} aria-invalid={!!errores.referencia} />
-        </Field>
-        {referencia !== undefined && !Number.isNaN(referencia) && valores.length > 1 && (
-          <Field label="Comparar con la referencia">
-            <select className="input" value={f.compararCon} onChange={set("compararCon")}>
-              <option value="promedio">El promedio</option>
-              {valores.map((v, k) => (
-                <option key={k} value={k}>
-                  Lectura {k + 1} ({fmt(v)} {f.unidad})
-                </option>
-              ))}
-            </select>
-          </Field>
-        )}
-      </section>
+            <Field label={`Valor de referencia (opcional)${f.unidad ? ` (${f.unidad})` : ""}`} error={errores.referencia} hint="Valor del patrón o valor convencional, si el ejercicio lo incluye.">
+              <input className="input num" inputMode="decimal" value={f.referencia} onChange={set("referencia")} aria-invalid={!!errores.referencia} />
+            </Field>
+            {refOk !== undefined && valores.length > 1 && (
+              <Field label="Comparar con la referencia">
+                <select className="input" value={f.compararCon} onChange={set("compararCon")}>
+                  <option value="promedio">El promedio</option>
+                  {valores.map((v, k) => (
+                    <option key={k} value={k}>
+                      Lectura {k + 1} ({fmt(v)} {f.unidad})
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+          </section>
 
-      <section className="card grid gap-4 sm:grid-cols-2">
-        <Field label="Condiciones ambientales (opcional)" hint="Ejemplo: 20 °C, 55 % HR">
-          <input className="input" value={f.condiciones} onChange={set("condiciones")} />
-        </Field>
-        <Field label="Observaciones (opcional)">
-          <input className="input" value={f.observaciones} onChange={set("observaciones")} />
-        </Field>
-      </section>
+          <section className="panel grid grid-cols-[minmax(0,1fr)] gap-5 p-5 sm:grid-cols-2 sm:p-6">
+            <Field label="Condiciones ambientales (opcional)" hint="Ejemplo: 20 °C, 55 % HR">
+              <input className="input" value={f.condiciones} onChange={set("condiciones")} />
+            </Field>
+            <Field label="Observaciones (opcional)">
+              <input className="input" value={f.observaciones} onChange={set("observaciones")} />
+            </Field>
+          </section>
+        </div>
 
-      <div className="flex gap-2">
-        <button className="btn btn-primary" disabled={guardando}>
-          Guardar ensayo
-        </button>
-        <Link href={desde ? `/ensayos/ver?id=${desde}` : "/ensayos"} className="btn">
-          Cancelar
-        </Link>
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-24" aria-label="Vista previa en vivo">
+          <div className="panel p-4 sm:p-5">
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="text-[13px] font-medium text-ink-3">Vista previa en vivo</h2>
+              {f.magnitud && <Magnitud nombre={f.magnitud} unidad={f.unidad} />}
+            </div>
+            {valores.length ? (
+              <>
+                <SeriesPlot lecturas={valores} unidad={f.unidad || "—"} referencia={refOk} alto={220} />
+                <Ledger st={st} unidad={f.unidad} />
+              </>
+            ) : (
+              <div className="grid h-56 place-items-center rounded-xl border border-dashed border-rule-strong text-center text-sm text-ink-3">
+                <span className="max-w-[26ch]">Las lecturas aparecerán aquí como puntos, con su promedio y su dispersión.</span>
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <button className="btn btn-primary h-11 flex-1 px-5 lg:flex-none" disabled={guardando}>
+              Guardar ensayo
+            </button>
+            <Link href={volver} className="btn h-11 px-5">
+              Cancelar
+            </Link>
+          </div>
+        </aside>
       </div>
     </form>
   );

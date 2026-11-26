@@ -1,44 +1,176 @@
 @import "tailwindcss";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* MetroLab: explorable explanation. Cool white ground, ink, hairlines,
+   and one SI-inspired hue per magnitude. */
+:root {
+  --paper: #fbfcfd;
+  --paper-2: #f2f5f8;
+  --ink: #0e1726;
+  --ink-2: #3a4658;
+  --ink-3: #5d6a7d;
+  --rule: #dce1e8;
+  --rule-strong: #b9c2ce;
+
+  --m-longitud: #2457d6;
+  --m-temperatura: #d2461c;
+  --m-masa: #7440d0;
+  --m-electrica: #946200;
+  --m-presion: #0a7f9e;
+  --m-tiempo: #08775f;
+  --m-otra: #4b5a70;
+
+  --ok: #11804f;
+  --warn: #a35f00;
+  --bad: #c0283a;
+
+  --tone: var(--m-otra);
 }
 
-body {
-  background: #f5f7f8;
-  color: #0f172a;
+@theme inline {
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-num);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-tone: var(--tone);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
 }
+
+html {
+  scrollbar-color: var(--rule-strong) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-feature-settings: "ss01", "tnum" 0;
+  caret-color: var(--tone);
+}
+::selection {
+  background: color-mix(in oklab, var(--tone) 22%, white);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+/* Magnitude tones: any subtree can set its hue. */
+.t-longitud { --tone: var(--m-longitud); }
+.t-temperatura { --tone: var(--m-temperatura); }
+.t-masa { --tone: var(--m-masa); }
+.t-electrica { --tone: var(--m-electrica); }
+.t-presion { --tone: var(--m-presion); }
+.t-tiempo { --tone: var(--m-tiempo); }
+.t-otra { --tone: var(--m-otra); }
 
 @layer components {
-  .card {
-    @apply rounded-xl border border-slate-200 bg-white p-4 sm:p-5;
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.005em;
   }
-  .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50;
-  }
-  .btn-primary {
-    @apply border-teal-700 bg-teal-700 text-white hover:bg-teal-800;
-  }
-  .btn-danger {
-    @apply border-red-300 text-red-700 hover:bg-red-50;
-  }
-  .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 sm:text-sm;
-  }
-  .input[aria-invalid="true"] {
-    @apply border-red-500;
+  .mono {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
   .h1 {
-    @apply text-2xl font-semibold tracking-tight;
+    @apply text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-[2.6rem] sm:leading-[1.05];
   }
   .h2 {
-    @apply text-lg font-semibold;
+    @apply text-lg font-semibold tracking-[-0.01em];
   }
   .muted {
-    @apply text-sm text-slate-500;
+    @apply text-sm text-ink-3;
   }
   .link {
-    @apply text-teal-700 underline-offset-2 hover:underline;
+    @apply text-ink underline decoration-rule-strong underline-offset-4 hover:decoration-tone;
+  }
+  .rule-t {
+    border-top: 1px solid var(--rule);
+  }
+  .panel {
+    @apply rounded-2xl border border-rule bg-white;
+  }
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full border border-rule-strong bg-white px-4 text-sm font-medium text-ink transition-[background,border-color,transform] duration-150 hover:border-ink-3 active:translate-y-px disabled:pointer-events-none disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply border-transparent bg-ink text-white hover:bg-[color-mix(in_oklab,var(--ink)_85%,var(--tone))];
+  }
+  .btn-tone {
+    @apply border-transparent bg-tone text-white hover:bg-[color-mix(in_oklab,var(--tone)_85%,black)];
+  }
+  .btn-danger {
+    @apply border-[color-mix(in_oklab,var(--bad)_40%,white)] text-bad hover:border-bad hover:bg-[color-mix(in_oklab,var(--bad)_6%,white)];
+  }
+  .btn-quiet {
+    @apply border-transparent bg-transparent px-2 text-ink-2 hover:bg-paper-2;
+  }
+  .input {
+    @apply w-full rounded-xl border border-rule-strong bg-white px-3.5 py-2.5 text-base text-ink transition-[border-color,box-shadow] outline-none placeholder:text-ink-3 hover:border-ink-3 focus:border-tone focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--tone)_18%,transparent)] sm:text-[15px];
+  }
+  .input[aria-invalid="true"] {
+    @apply border-bad;
+  }
+  select.input {
+    @apply appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235d6a7d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  .chip {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-full border border-rule-strong bg-white px-3 text-[13px] text-ink-2 transition-colors hover:border-ink-3;
+  }
+  .chip[aria-pressed="true"] {
+    @apply border-ink bg-ink text-white;
+  }
+  .kbd-label {
+    @apply text-[13px] font-medium text-ink-2;
+  }
+}
+
+/* Chart geometry never animates (positions must stay in sync). */
+svg circle, svg line, svg rect { transition-property: none; }
+
+/* One authored entrance: content rises once from an already-visible state. */
+@keyframes rise {
+  from { opacity: 0.001; transform: translateY(10px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.rise > * {
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.rise > *:nth-child(2) { animation-delay: 50ms; }
+.rise > *:nth-child(3) { animation-delay: 100ms; }
+.rise > *:nth-child(4) { animation-delay: 150ms; }
+.rise > *:nth-child(n + 5) { animation-delay: 200ms; }
+
+@keyframes step-in {
+  from { opacity: 0.001; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.step-in > * {
+  animation: step-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.step-in > *:nth-child(2) { animation-delay: 70ms; }
+.step-in > *:nth-child(3) { animation-delay: 140ms; }
+.step-in > *:nth-child(4) { animation-delay: 210ms; }
+.step-in > *:nth-child(n + 5) { animation-delay: 280ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
   }
 }
