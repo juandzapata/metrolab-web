@@ -63,14 +63,55 @@ export type Ensayo = {
   creado: string;
 };
 
+export type PuntoCalibracion = { ref: number; ind: number; sentido: "subida" | "bajada"; obs: string };
+
+/** Multipoint calibration. Saved records are immutable; edits go to an identified copy. */
+export type Calibracion = {
+  id?: number;
+  titulo: string;
+  fecha: string;
+  instrumentoId?: number;
+  patron: string; // reference standard used
+  magnitud: string;
+  unidad: string;
+  x0: number; // calibrated interval
+  x1: number;
+  condiciones: string;
+  observaciones: string;
+  puntos: PuntoCalibracion[]; // original order kept
+  origenId?: number;
+  creado: string;
+};
+
+/** Saved signal-scaling configuration (transmitter → PLC channel). */
+export type ConfigSenal = {
+  id?: number;
+  titulo: string;
+  magnitud: string;
+  unidad: string;
+  x0: number;
+  x1: number;
+  s0: number;
+  s1: number;
+  unidadSenal: string; // "mA" | "V"
+  creado: string;
+};
+
 export const db = new Dexie("metrolab") as Dexie & {
   instrumentos: EntityTable<Instrumento, "id">;
   ensayos: EntityTable<Ensayo, "id">;
+  calibraciones: EntityTable<Calibracion, "id">;
+  senales: EntityTable<ConfigSenal, "id">;
 };
 
 db.version(1).stores({
   instrumentos: "++id, &codigo, categoria",
   ensayos: "++id, instrumentoId, fecha, origenId",
+});
+// v2 adds tables only; existing records are untouched.
+db.version(2).stores({
+  calibraciones: "++id, instrumentoId, fecha, origenId",
+  senales: "++id",
 });
 
 export function conProximaCalibracion(i: Instrumento): Instrumento {
@@ -82,8 +123,8 @@ export function conProximaCalibracion(i: Instrumento): Instrumento {
 const base = { marca: "", modelo: "", serie: "", observaciones: "", archivado: false } as const;
 
 export async function cargarEjemplos() {
-  await db.transaction("rw", db.instrumentos, db.ensayos, async () => {
-    const [cal, ter] = (await db.instrumentos.bulkAdd(
+  await db.transaction("rw", [db.instrumentos, db.ensayos, db.calibraciones], async () => {
+    const [cal, ter, man] = (await db.instrumentos.bulkAdd(
       (
       [
         {
@@ -118,6 +159,22 @@ export async function cargarEjemplos() {
           ubicacion: "Laboratorio de metrología, gabinete 2",
           estado: "operativo",
           ultimaCalibracion: "2025-10-01",
+          intervaloMeses: 12,
+        },
+        {
+          ...base,
+          codigo: "MAN-001",
+          nombre: "Manómetro de carátula",
+          categoria: "Presión",
+          magnitud: "Presión",
+          unidad: "bar",
+          rangoMin: 0,
+          rangoMax: 10,
+          resolucion: 0.05,
+          errorFabricante: "±1 % del intervalo",
+          ubicacion: "Banco hidráulico",
+          estado: "operativo",
+          ultimaCalibracion: "2026-03-10",
           intervaloMeses: 12,
         },
         {
@@ -166,5 +223,26 @@ export async function cargarEjemplos() {
         creado,
       },
     ]);
+    await db.calibraciones.add({
+      titulo: "Calibración del manómetro con balanza de pesos muertos",
+      fecha: hoyISO(),
+      instrumentoId: man,
+      patron: "Balanza de pesos muertos (ejemplo)",
+      magnitud: "Presión",
+      unidad: "bar",
+      x0: 0,
+      x1: 10,
+      condiciones: "21 °C",
+      observaciones: "",
+      puntos: [
+        { ref: 0, ind: 0, sentido: "subida", obs: "" },
+        { ref: 5, ind: 5.1, sentido: "subida", obs: "" },
+        { ref: 10, ind: 10, sentido: "subida", obs: "" },
+        { ref: 10, ind: 10, sentido: "bajada", obs: "" },
+        { ref: 5, ind: 5.04, sentido: "bajada", obs: "" },
+        { ref: 0, ind: 0, sentido: "bajada", obs: "" },
+      ],
+      creado,
+    });
   });
 }

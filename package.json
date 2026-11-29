@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/calc.test.ts"
+    "test": "node --test src/lib/*.test.ts"
   },
   "dependencies": {
     "dexie": "^4.0.11",

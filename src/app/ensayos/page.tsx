@@ -48,10 +48,15 @@ export default function Ensayos() {
             {ensayos ? `${ensayos.length} ${ensayos.length === 1 ? "ensayo guardado" : "ensayos guardados"}` : "Cargando…"}
           </p>
         </div>
-        <Link href="/ensayos/nuevo" className="btn btn-primary">
-          <Icon name="plus" className="h-3.5 w-3.5" />
-          Nuevo ensayo
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/calibraciones/nueva" className="btn">
+            Nueva calibración
+          </Link>
+          <Link href="/ensayos/nuevo" className="btn btn-primary">
+            <Icon name="plus" className="h-3.5 w-3.5" />
+            Nuevo ensayo
+          </Link>
+        </div>
       </header>
 
       <div className="space-y-3">

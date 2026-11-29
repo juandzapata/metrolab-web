@@ -14,6 +14,8 @@ const ENTRADAS = [
   { href: "/ensayos/nuevo", titulo: "Nuevo ensayo", texto: "Registrar lecturas y verlas convertirse en análisis mientras escribes." },
   { href: "/instrumentos", titulo: "Instrumentos", texto: "Fichas, calibraciones y los ensayos en los que se usó cada uno." },
   { href: "/disponibilidad", titulo: "Disponibilidad", texto: "Tiempo planificado, paradas y el porcentaje que queda disponible." },
+  { href: "/calibraciones/nueva", titulo: "Calibración multipunto", texto: "Error, corrección e histéresis comparando el instrumento con un patrón." },
+  { href: "/senales", titulo: "Señales industriales", texto: "Escalamiento 4–20 mA y 0–10 V: de la señal a la indicación del PLC y al revés." },
 ];
 
 export default function Inicio() {
@@ -80,7 +82,7 @@ export default function Inicio() {
         </figure>
       </section>
 
-      <nav aria-label="Secciones" className="grid gap-x-8 sm:grid-cols-3">
+      <nav aria-label="Secciones" className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {ENTRADAS.map((e) => (
           <Link key={e.href} href={e.href} className="group block border-t-2 border-ink py-5">
             <div className="flex items-center justify-between">

@@ -88,13 +88,13 @@ function Nuevo() {
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
     const err: typeof errores = {};
-    if (!f.titulo.trim()) err.titulo = "Escriba un título.";
-    if (!f.fecha) err.fecha = "Indique la fecha.";
-    if (!f.magnitud) err.magnitud = "Seleccione la magnitud.";
-    if (!f.unidad.trim()) err.unidad = "Indique la unidad.";
-    if (invalidos.length) err.lecturas = `Revise estos valores: ${invalidos.join(", ")}`;
-    else if (!valores.length) err.lecturas = "Ingrese al menos una lectura.";
-    if (Number.isNaN(referencia)) err.referencia = "Escriba un número.";
+    if (!f.titulo.trim()) err.titulo = "Escribe un título.";
+    if (!f.fecha) err.fecha = "Indica la fecha.";
+    if (!f.magnitud) err.magnitud = "Selecciona la magnitud.";
+    if (!f.unidad.trim()) err.unidad = "Indica la unidad.";
+    if (invalidos.length) err.lecturas = `Revisa estos valores: ${invalidos.join(", ")}`;
+    else if (!valores.length) err.lecturas = "Ingresa al menos una lectura.";
+    if (Number.isNaN(referencia)) err.referencia = "Escribe un número.";
     setErrores(err);
     if (Object.keys(err).length) return;
 
@@ -162,7 +162,7 @@ function Nuevo() {
                   }));
                 }}
               >
-                <option value="">Seleccione…</option>
+                <option value="">Selecciona…</option>
                 {Object.keys(MAGNITUDES).map((m) => (
                   <option key={m}>{m}</option>
                 ))}

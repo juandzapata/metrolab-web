@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { estadisticas, fmt } from "@/lib/calc";
 
 /** 1-2-5 "nice" ticks covering [lo, hi]. */
-function ticks(lo: number, hi: number, target = 5) {
+export function ticks(lo: number, hi: number, target = 5) {
   const raw = (hi - lo) / target;
   const p = Math.pow(10, Math.floor(Math.log10(raw)));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw) ?? raw;

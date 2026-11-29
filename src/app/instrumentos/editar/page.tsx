@@ -71,14 +71,14 @@ function Editor() {
     const min = parseNum(f.rangoMin);
     const max = parseNum(f.rangoMax);
     const res = parseNum(f.resolucion);
-    if (Number.isNaN(min)) err.rangoMin = "Escriba un número.";
-    if (Number.isNaN(max)) err.rangoMax = "Escriba un número.";
+    if (Number.isNaN(min)) err.rangoMin = "Escribe un número.";
+    if (Number.isNaN(max)) err.rangoMax = "Escribe un número.";
     if (min !== undefined && max !== undefined && min >= max) err.rangoMax = "Debe ser mayor que el mínimo.";
-    if (res !== undefined && !(res > 0)) err.resolucion = "Escriba un número mayor que cero.";
+    if (res !== undefined && !(res > 0)) err.resolucion = "Escribe un número mayor que cero.";
     if (intervalo !== undefined && !(Number.isInteger(intervalo) && intervalo > 0))
-      err.intervaloMeses = "Escriba un número entero de meses mayor que cero.";
+      err.intervaloMeses = "Escribe un número entero de meses mayor que cero.";
     if (intervalo !== undefined && !f.ultimaCalibracion)
-      err.ultimaCalibracion = "Indique la última calibración para calcular la próxima.";
+      err.ultimaCalibracion = "Indica la última calibración para calcular la próxima.";
     setErrores(err);
     if (Object.keys(err).length) return;
 
@@ -130,7 +130,7 @@ function Editor() {
         </Field>
         <Field label="Categoría *" error={errores.categoria}>
           <select className="input" value={f.categoria} onChange={set("categoria")} aria-invalid={!!errores.categoria}>
-            <option value="">Seleccione…</option>
+            <option value="">Selecciona…</option>
             {CATEGORIAS.map((c) => (
               <option key={c}>{c}</option>
             ))}
@@ -168,7 +168,7 @@ function Editor() {
             aria-invalid={!!errores.magnitud}
             onChange={(e) => setF((p) => ({ ...p, magnitud: e.target.value, unidad: MAGNITUDES[e.target.value] ?? p.unidad }))}
           >
-            <option value="">Seleccione…</option>
+            <option value="">Selecciona…</option>
             {Object.keys(MAGNITUDES).map((m) => (
               <option key={m}>{m}</option>
             ))}

@@ -38,7 +38,7 @@ export function Eq({ terms, grande = false }: { terms: React.ReactNode[]; grande
       {rest.map((t, i) => (
         <span key={i} className="inline-flex items-center gap-2 whitespace-nowrap">
           <span className="text-ink-3">=</span>
-          {t}
+          <span>{t}</span>
         </span>
       ))}
     </div>

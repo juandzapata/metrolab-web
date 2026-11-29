@@ -12,6 +12,7 @@ function Ficha() {
   const id = Number(useSearchParams().get("id")) || 0; // 0 = not found (NaN is not a valid IndexedDB key)
   const inst = useLiveQuery(() => db.instrumentos.get(id), [id], null);
   const ensayos = useLiveQuery(() => db.ensayos.where("instrumentoId").equals(id).reverse().sortBy("fecha"), [id]);
+  const calibraciones = useLiveQuery(() => db.calibraciones.where("instrumentoId").equals(id).reverse().sortBy("fecha"), [id]);
 
   if (inst === null) return <p className="muted">Cargando…</p>;
   if (!inst)
@@ -24,11 +25,11 @@ function Ficha() {
       </p>
     );
 
-  const tieneEnsayos = (ensayos?.length ?? 0) > 0;
+  const tieneEnsayos = (ensayos?.length ?? 0) + (calibraciones?.length ?? 0) > 0;
 
   async function quitar() {
     if (tieneEnsayos) {
-      if (!confirm("El instrumento tiene ensayos asociados. Se archivará para conservar el vínculo. ¿Continuar?")) return;
+      if (!confirm("El instrumento tiene ensayos o calibraciones asociados. Se archivará para conservar el vínculo. ¿Continuar?")) return;
       await db.instrumentos.update(id, { archivado: true });
     } else {
       if (!confirm(`¿Eliminar ${inst!.codigo}? Esta acción no se puede deshacer.`)) return;
@@ -81,6 +82,11 @@ function Ficha() {
               Nuevo ensayo
             </Link>
           )}
+          {!inst.archivado && (
+            <Link href={`/calibraciones/nueva?instrumento=${id}`} className="btn">
+              Nueva calibración
+            </Link>
+          )}
           <Link href={`/instrumentos/editar?id=${id}`} className="btn">
             <Icon name="edit" className="h-3.5 w-3.5" />
             Editar
@@ -91,7 +97,7 @@ function Ficha() {
               Restaurar
             </button>
           ) : (
-            <button className="btn btn-danger ml-4" onClick={quitar} disabled={ensayos === undefined}>
+            <button className="btn btn-danger ml-4" onClick={quitar} disabled={ensayos === undefined || calibraciones === undefined}>
               <Icon name={tieneEnsayos ? "archive" : "trash"} className="h-3.5 w-3.5" />
               {tieneEnsayos ? "Archivar" : "Eliminar"}
             </button>
@@ -160,6 +166,24 @@ function Ficha() {
             <p className="muted mt-3 border-t border-rule pt-4">Aún no se ha usado en ensayos.</p>
           )}
         </section>
+
+        {!!calibraciones?.length && (
+          <section className="lg:col-start-2">
+            <h2 className="h2">Calibraciones multipunto</h2>
+            <ul className="mt-3">
+              {calibraciones.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/calibraciones/ver?id=${c.id}`} className="group grid grid-cols-[1fr_auto] items-center gap-4 border-t border-rule py-3 text-[14.5px]">
+                    <span className="truncate font-medium group-hover:text-tone">{c.titulo}</span>
+                    <span className="text-[13px] text-ink-3">
+                      {fechaLarga(c.fecha)} · {c.puntos.length} puntos
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );
