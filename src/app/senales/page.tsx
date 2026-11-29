@@ -69,6 +69,15 @@ export default function Senales() {
     setMedida("");
   };
 
+  // Switching direction keeps the same operating point: the result becomes the new input (12 mA ↔ 2,5 m).
+  const cambiarSentido = (nuevo: "s2x" | "x2s") => {
+    if (nuevo === sentido) return;
+    if (ok) setEntrada(fmt(ok.valor, 6).replace(/\./g, ""));
+    setSentido(nuevo);
+    setRevelado(false);
+    setPrediccion("");
+  };
+
   const validaEscala = [e.x0, e.x1, e.s0, e.s1].every(Number.isFinite) && e.x0 !== e.x1 && e.s0 !== e.s1;
   const series: SerieXY[] = validaEscala
     ? [
@@ -190,10 +199,10 @@ export default function Senales() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="h2">Calcular</h2>
               <div className="flex gap-1.5" role="group" aria-label="Sentido del cálculo">
-                <button className="chip" aria-pressed={sentido === "s2x"} onClick={() => { setSentido("s2x"); setRevelado(false); }}>
+                <button className="chip" aria-pressed={sentido === "s2x"} onClick={() => cambiarSentido("s2x")}>
                   Señal → magnitud
                 </button>
-                <button className="chip" aria-pressed={sentido === "x2s"} onClick={() => { setSentido("x2s"); setRevelado(false); }}>
+                <button className="chip" aria-pressed={sentido === "x2s"} onClick={() => cambiarSentido("x2s")}>
                   Magnitud → señal
                 </button>
               </div>
