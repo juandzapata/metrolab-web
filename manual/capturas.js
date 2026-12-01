@@ -20,7 +20,10 @@ fs.mkdirSync(OUT, { recursive: true });
   const shot = async (nombre, opc = {}) => {
     await pausa(opc.espera ?? 500);
     const file = path.join(OUT, `${nombre}.png`);
-    if (opc.el) await opc.el.screenshot({ path: file });
+    if (opc.el) {
+      await page.addStyleTag({ content: "header{position:relative!important}" });
+      await opc.el.screenshot({ path: file });
+    }
     else if (opc.full) {
       await page.addStyleTag({ content: "header{position:relative!important}" });
       await arriba();
@@ -89,6 +92,11 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.getByRole("link", { name: /bloque patrón/ }).click();
   await page.getByText("Corrección").first().waitFor();
   await shot("F3-07-comparacion-con-referencia");
+  await ir("/ensayos");
+  await page.getByRole("link", { name: /Temperatura ambiente/ }).first().click();
+  await page.getByRole("button", { name: /Usar la del instrumento/ }).click();
+  await page.getByRole("button", { name: "Ver cálculo de la incertidumbre" }).click();
+  await shot("F3-08-incertidumbre", { el: page.locator("section[aria-labelledby=incertidumbre]") });
 
   // ===== F4 Duplicar y modificar =====
   await ir("/ensayos");

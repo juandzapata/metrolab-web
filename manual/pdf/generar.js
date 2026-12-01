@@ -70,7 +70,12 @@ function aHtml(md) {
       if (lista !== "ul") { cerrarLista(); out.push("<ul>"); lista = "ul"; }
       cerrarItem(); item = `<p>${inline(m[1])}</p>`; i++; continue;
     }
-    if (/^ {3}\S/.test(l) && item !== null) { item += inline(l.trim()).startsWith("<figure") ? inline(l.trim()) : `<p>${inline(l.trim())}</p>`; i++; continue; }
+    if (/^ {3}\S/.test(l) && item !== null) {
+      const t = l.trim();
+      item += t.startsWith("- ") ? `<p class="vineta">${inline(t.slice(2))}</p>` : inline(t).startsWith("<figure") ? inline(t) : `<p>${inline(t)}</p>`;
+      i++;
+      continue;
+    }
     if (!l.trim()) { if (lista && !/^( {3}|\d+\. |- )/.test(lineas[i + 1] || "")) cerrarLista(); i++; continue; }
     cerrarLista();
     (seccion < 0 ? intro : out).push(`<p>${inline(l)}</p>`);

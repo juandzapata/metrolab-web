@@ -97,6 +97,15 @@ Un ensayo es una serie de lecturas de una magnitud, en el orden en que se tomaro
 
    ![Comparación con la referencia](capturas/F3-07-comparacion-con-referencia.png)
 
+8. **Incertidumbre del resultado.** Debajo del análisis puedes armar el presupuesto de incertidumbre con las fuentes que tengas:
+   - **Lecturas repetidas (tipo A):** s/√n, calculado con tus lecturas. Con una sola lectura la app explica que hacen falta al menos dos.
+   - **Resolución del instrumento (tipo B):** si el instrumento digital redondea a una resolución d, su aporte es d/√12. «Usar la del instrumento» toma la resolución de la ficha.
+   - **Certificado de calibración (tipo B):** escribe la incertidumbre expandida del certificado y su factor k; su aporte es U/k.
+
+   La tabla muestra cuánto aporta cada fuente (u<sub>i</sub> y su porcentaje de u<sub>c</sub>²). La incertidumbre combinada es u<sub>c</sub> = √(Σ u<sub>i</sub>²) y la expandida es U = k·u<sub>c</sub>, con el factor k que elijas. Por ejemplo, aportes de 0,03 y 0,04 mm dan u<sub>c</sub> = 0,05 mm y, con k = 2, U = 0,10 mm. El resultado se informa como promedio ± U, con U redondeada a dos cifras significativas. «Ver cálculo de la incertidumbre» muestra cada fórmula con tus valores. Esta versión supone aportes independientes y en la misma unidad. Los datos del presupuesto se guardan con el ensayo, sin modificar las lecturas.
+
+   ![Incertidumbre del resultado](capturas/F3-08-incertidumbre.png)
+
 ## 4. Duplicar y modificar un ensayo
 
 1. En un ensayo, pulsa **«Duplicar y modificar»**. Se abre el formulario con los datos del original y el aviso de que los cambios se guardan como un ensayo nuevo.
@@ -217,3 +226,5 @@ Un transmisor convierte la magnitud física en una señal lineal (4–20 mA o 0�
 **¿Por qué no aparece el error porcentual?** Porque la referencia es cero (el porcentaje queda indefinido) o la escala es de temperatura en °C, cuyo cero es arbitrario.
 
 **¿Qué diferencia hay entre s y u<sub>A</sub>?** s describe cuánto se dispersan las lecturas individuales; u<sub>A</sub> = s/√n describe la incertidumbre del promedio y disminuye al tomar más lecturas.
+
+**¿Qué diferencia hay entre u<sub>c</sub> y U?** u<sub>c</sub> combina todas las fuentes como una incertidumbre estándar; U = k·u<sub>c</sub> la amplía con el factor de cobertura k para informar el resultado.

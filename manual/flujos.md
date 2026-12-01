@@ -48,6 +48,7 @@ Pantalla: Ensayos → un ensayo.
 3. Explorar arrastrando un punto (o con las flechas): aviso «Explorando», «Restablecer» y «Guardar como copia».
 4. «Ver procedimiento»: fórmulas con valores sustituidos y simulador de n para la incertidumbre tipo A.
 5. Ensayo con referencia (bloque patrón 10 mm): error, corrección, error absoluto y porcentual.
+6. Incertidumbre del resultado: tipo A, resolución (d/√12) y certificado (U/k); combinada, expandida con k y aporte de cada fuente.
 
 ## F4. Duplicar y modificar un ensayo
 
