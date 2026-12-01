@@ -119,7 +119,7 @@ const initScript = () => {
       });
       await escena("1.6", async () => {
         await scroll(-1500);
-        for (const n of ["Ensayos", "Calibraciones", "Instrumentos", "Señales", "Disponibilidad"]) {
+        for (const n of ["Prácticas", "Ensayos", "Calibraciones", "Instrumentos", "Señales", "Disponibilidad"]) {
           await mover(page.locator("header nav").getByRole("link", { name: n }));
           await sleep(0.4);
         }
@@ -186,6 +186,19 @@ const initScript = () => {
         await page.mouse.up();
         await sleep(0.8);
       });
+      await escena("2.9", async () => {
+        const sec = page.locator("section[aria-labelledby=incertidumbre]");
+        await mover(sec.getByRole("heading", { name: "Incertidumbre del resultado" }));
+        await clic(page.getByRole("button", { name: /Usar la del instrumento/ }));
+        await escribir(page.getByLabel(/U certificado/), "0,2");
+        await escribir(page.getByLabel("k certificado"), "2");
+        await sleep(0.5);
+        await sec.locator("table").scrollIntoViewIfNeeded();
+        await mover(sec.getByText("Incertidumbre expandida U"));
+        await page.evaluate(() => document.querySelector("section[aria-labelledby=incertidumbre]").scrollIntoView({ block: "start", behavior: "smooth" }));
+        await sleep(0.8);
+        await mover(sec.getByText("Resultado", { exact: true }));
+      });
     }
 
     // ================= VIDEO 3 · Calibración multipunto =================
@@ -214,19 +227,31 @@ const initScript = () => {
         await mover(page.getByText("Vista previa en vivo"));
       });
       await escena("3.4", async () => {
+        await page.getByLabel(/Tolerancia ±/).scrollIntoViewIfNeeded();
+        await escribir(page.getByLabel(/Tolerancia ±/), "0,10");
+        await page.evaluate(() => [...document.querySelectorAll("h2")].find((h) => h.textContent === "Puntos de calibración")?.scrollIntoView({ block: "start", behavior: "smooth" }));
+        await sleep(1);
+        await mover(page.locator("tbody").getByText("En el límite", { exact: true }).first());
+        await sleep(0.6);
+        await mover(page.locator("tbody").getByText("Dentro", { exact: true }).first());
+      });
+      await escena("3.5", async () => {
         await clic(page.getByRole("button", { name: "Guardar calibración" }));
         await page.getByText("Histéresis H").waitFor();
         await sleep(0.5);
         await mover(page.getByText("Error máximo"));
         await sleep(0.6);
         await mover(page.getByText("Histéresis H"));
-      });
-      await escena("3.5", async () => {
-        await clic(page.getByRole("button", { name: "Error", exact: true }));
-        await sleep(0.8);
-        await clic(page.getByLabel("En % del intervalo"));
+        await scroll(350);
+        await mover(page.getByText(/Tolerancia ±0,1 bar:/));
       });
       await escena("3.6", async () => {
+        await scroll(-350);
+        await clic(page.getByRole("button", { name: "Error", exact: true }));
+        await sleep(0.8);
+        await mover(page.getByText(/\+tolerancia/));
+      });
+      await escena("3.7", async () => {
         await clic(page.getByRole("button", { name: "Ver procedimiento" }));
         await scroll(600);
         await mover(page.getByRole("heading", { name: "Histéresis observada" }));
@@ -300,6 +325,81 @@ const initScript = () => {
         await escribir(page.getByLabel(/Duración 2/), "500");
         await page.getByText("Revisa los datos").scrollIntoViewIfNeeded();
         await mover(page.getByText("Revisa los datos"));
+      });
+      await escena("5.6", async () => {
+        await escribir(page.getByLabel(/Duración 2/), "30");
+        const btn = page.getByRole("button", { name: "Continuar con OEE" });
+        await btn.scrollIntoViewIfNeeded();
+        await clic(btn);
+        await escribir(page.getByLabel("Tiempo de ciclo ideal por pieza"), "1");
+        await escribir(page.getByLabel("Piezas producidas (N)"), "350");
+        await escribir(page.getByLabel("Piezas buenas a la primera (G)"), "336");
+      });
+      await escena("5.7", async () => {
+        await page.getByText("Disponibilidad (A)").scrollIntoViewIfNeeded();
+        for (const t of ["Disponibilidad (A)", "Rendimiento (R)", "Calidad (Q)"]) {
+          await mover(page.getByText(t, { exact: true }));
+          await sleep(0.7);
+        }
+        await scroll(250);
+        await mover(page.getByText("OEE = A × R × Q"));
+      });
+      await escena("5.8", async () => {
+        await page.getByRole("heading", { name: "Dónde se pierde el tiempo" }).scrollIntoViewIfNeeded();
+        await scroll(150);
+        await mover(page.getByText(/por paradas/).last());
+        await sleep(0.6);
+        await mover(page.getByText(/por rendimiento/).last());
+        await sleep(0.6);
+        await mover(page.getByText(/por calidad/).last());
+      });
+    }
+
+    // ================= VIDEO 6 · Prácticas de clase =================
+    if (toca(6)) {
+      await ir("/practicas");
+      await escena("6.1", async () => {
+        await mover(page.getByRole("link", { name: /Nivel de un tanque/ }));
+        await sleep(0.6);
+        await mover(page.getByRole("link", { name: /Calibración de un manómetro/ }));
+      });
+      await escena("6.2", async () => {
+        await clic(page.getByRole("link", { name: /Nivel de un tanque/ }));
+        await page.getByRole("heading", { name: "Situación" }).waitFor();
+        await mover(page.getByRole("heading", { name: "Situación" }));
+        await sleep(0.8);
+        await page.getByRole("heading", { name: "Pregunta" }).scrollIntoViewIfNeeded();
+        await mover(page.getByText(/¿qué nivel mostrará el PLC/));
+      });
+      await escena("6.3", async () => {
+        await page.getByLabel("Tu nombre (opcional)").scrollIntoViewIfNeeded();
+        await escribir(page.getByLabel("Tu nombre (opcional)"), "Ana");
+        await page.getByRole("heading", { name: "Pregunta" }).scrollIntoViewIfNeeded();
+        await escribir(page.getByLabel("Nivel que mostrará el PLC (m)"), "2,5");
+        await escribir(page.getByLabel(/Diferencia PLC − patrón/), "-0,5");
+        await escribir(page.getByLabel(/Cómo lo calculaste/), "12 mA es la mitad del intervalo.");
+      });
+      await escena("6.4", async () => {
+        await clic(page.getByRole("button", { name: "Revelar resultado" }));
+        await page.locator("section[aria-labelledby=resultado]").scrollIntoViewIfNeeded();
+        await sleep(0.5);
+        await mover(page.getByText("El PLC indica", { exact: true }));
+        await sleep(0.6);
+        await mover(page.getByText("Coincide").first());
+      });
+      await escena("6.5", async () => {
+        const c = page.getByLabel("Conclusión");
+        await c.scrollIntoViewIfNeeded();
+        await escribir(c, "El PLC indica 0,50 m menos que el patrón.");
+      });
+      await escena("6.6", async () => {
+        await ir("/practicas/manometro");
+        await page.getByRole("heading", { name: "Lecturas" }).scrollIntoViewIfNeeded();
+        await mover(page.getByRole("heading", { name: "Lecturas" }));
+        await sleep(0.6);
+        await mover(page.locator("tbody tr").nth(1));
+        await sleep(0.6);
+        await clic(page.getByRole("button", { name: "Error", exact: true }));
       });
     }
   } catch (err) {

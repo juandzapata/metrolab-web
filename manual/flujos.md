@@ -109,6 +109,9 @@ Pantalla: Prácticas.
 2. Registrar y analizar un ensayo (F2 + F3)
 3. Calibración multipunto (F6)
 4. Señales industriales (F7)
-5. Disponibilidad de una máquina (F8)
+5. Disponibilidad y OEE (F8)
+6. Prácticas de clase (F9)
+
+Los seis se unen en un video final (`manual/video/unificar.js`).
 
 F4 y F5 quedan solo en el manual con capturas.

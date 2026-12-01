@@ -13,7 +13,7 @@ const marcas = fs.readdirSync(path.join(DIR, 'grabacion')).filter((f) => /^marca
   return JSON.parse(fs.readFileSync(path.join(DIR, 'grabacion', f), 'utf8')).map((m) => ({ ...m, webm: path.join(DIR, 'grabacion', `sesion_${tag}.webm`) }));
 }).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
 const escenas = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(DIR, 'escenas.json'), 'utf8')).map((e) => [e.id, e]));
-const titulos = { 1: 'Primeros_pasos', 2: 'Registrar_y_analizar_un_ensayo', 3: 'Calibracion_multipunto', 4: 'Senales_industriales', 5: 'Disponibilidad_de_una_maquina' };
+const titulos = { 1: 'Primeros_pasos', 2: 'Registrar_y_analizar_un_ensayo', 3: 'Calibracion_multipunto', 4: 'Senales_industriales', 5: 'Disponibilidad_y_OEE', 6: 'Practicas_de_clase' };
 const tmp = path.join(DIR, 'grabacion', 'tmp');
 const out = path.join(DIR, 'salida');
 fs.mkdirSync(tmp, { recursive: true });

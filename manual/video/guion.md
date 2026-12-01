@@ -25,8 +25,8 @@ Cada escena tiene «Pantalla» (lo que se ve) y «Narración» (lo que se lee en
 **Narración:** Los datos se guardan solo en tu navegador. Aquí ves también los instrumentos con la calibración vencida.
 
 ### 1.6 Menú
-**Pantalla:** el cursor recorre el menú: Ensayos, Calibraciones, Instrumentos, Señales y Disponibilidad.
-**Narración:** Desde el menú llegas a cada módulo: ensayos, calibraciones, instrumentos, señales industriales y disponibilidad.
+**Pantalla:** el cursor recorre el menú: Prácticas, Ensayos, Calibraciones, Instrumentos, Señales y Disponibilidad.
+**Narración:** Desde el menú llegas a cada módulo: prácticas de clase, ensayos, calibraciones, instrumentos, señales industriales y disponibilidad.
 
 ## Video 2 — Registrar y analizar un ensayo
 
@@ -62,6 +62,10 @@ Cada escena tiene «Pantalla» (lo que se ve) y «Narración» (lo que se lee en
 **Pantalla:** se mueve el control del simulador y la curva marca el nuevo valor.
 **Narración:** Con el simulador comprueba cuánto baja la incertidumbre del promedio si tomas más lecturas con la misma dispersión.
 
+### 2.9 Incertidumbre del resultado
+**Pantalla:** se baja a «Incertidumbre del resultado», se usa la resolución del instrumento y se escriben los datos del certificado; aparecen los aportes, la combinada y la expandida.
+**Narración:** Agrega la resolución del instrumento y su certificado de calibración. La tabla muestra cuánto aporta cada fuente y el resultado final con su incertidumbre expandida.
+
 ## Video 3 — Calibración multipunto
 
 ### 3.1 Nueva calibración
@@ -76,15 +80,19 @@ Cada escena tiene «Pantalla» (lo que se ve) y «Narración» (lo que se lee en
 **Pantalla:** clic en «Agregar recorrido de bajada» y se completan las indicaciones.
 **Narración:** Agrega el recorrido de bajada: las referencias se repiten en orden inverso y solo escribes las indicaciones.
 
-### 3.4 Resultado
-**Pantalla:** se guarda y aparecen la gráfica con la recta ideal, el error máximo y la histéresis.
-**Narración:** Al guardar ves el error máximo y la histéresis, que es la mayor diferencia entre subida y bajada en una misma referencia.
+### 3.4 Tolerancia
+**Pantalla:** se escribe una tolerancia de ±0,10 bar; cada punto muestra «Dentro» o «En el límite».
+**Narración:** Si el ejercicio fija un error máximo, escribe la tolerancia. Cada punto indica si queda dentro, en el límite o fuera, y el signo dice si el instrumento mide por encima o por debajo del patrón.
 
-### 3.5 Gráfica de error
-**Pantalla:** clic en «Error» y en «En % del intervalo».
-**Narración:** La vista de error amplía las diferencias alrededor de cero, en unidades o como porcentaje del intervalo.
+### 3.5 Resultado
+**Pantalla:** se guarda y aparecen la gráfica con la recta ideal, el error máximo, la histéresis y el resumen de tolerancia.
+**Narración:** Al guardar ves el error máximo, la histéresis y cuántos puntos cumplen la tolerancia.
 
-### 3.6 Procedimiento y tablas
+### 3.6 Gráfica de error
+**Pantalla:** clic en «Error»; se ven las líneas de más y menos tolerancia.
+**Narración:** La vista de error amplía las diferencias alrededor de cero y dibuja los límites de la tolerancia.
+
+### 3.7 Procedimiento y tablas
 **Pantalla:** «Ver procedimiento» y se baja hasta las tablas de datos y de pares.
 **Narración:** El procedimiento explica cada cálculo, y las tablas conservan los datos originales y los pares usados para la histéresis.
 
@@ -110,7 +118,7 @@ Cada escena tiene «Pantalla» (lo que se ve) y «Narración» (lo que se lee en
 **Pantalla:** se escribe el patrón 3,75 m y la señal medida 15,8 mA; aparecen la indicación del PLC y el error.
 **Narración:** Para investigar una diferencia, compara el valor del patrón con la señal que realmente llega. El error indica qué tan lejos está la lectura del PLC.
 
-## Video 5 — Disponibilidad de una máquina
+## Video 5 — Disponibilidad y OEE
 
 ### 5.1 Tiempo planificado
 **Pantalla:** Disponibilidad, se escribe 480 minutos.
@@ -131,3 +139,41 @@ Cada escena tiene «Pantalla» (lo que se ve) y «Narración» (lo que se lee en
 ### 5.5 Validación
 **Pantalla:** se escribe una duración mayor que el turno y aparece el aviso.
 **Narración:** Si los datos son imposibles, por ejemplo paradas más largas que el turno, la aplicación te dice qué revisar.
+
+### 5.6 Continuar con OEE
+**Pantalla:** se corrige la parada y se pulsa «Continuar con OEE»; se escriben el ciclo ideal, las piezas producidas y las buenas.
+**Narración:** Con el mismo turno puedes continuar con el OEE. Solo faltan tres datos: el ciclo ideal por pieza, las piezas producidas y las piezas buenas.
+
+### 5.7 Disponibilidad, rendimiento y calidad
+**Pantalla:** aparecen las tres tarjetas con sus fórmulas y el OEE.
+**Narración:** La app muestra por separado la disponibilidad, el rendimiento y la calidad, con sus cálculos, y al final el OEE, que es el producto de los tres.
+
+### 5.8 Dónde se pierde el tiempo
+**Pantalla:** se baja a las barras de pérdidas y a la producción frente a la capacidad programada.
+**Narración:** Las barras muestran cuánto tiempo se pierde por paradas, por rendimiento y por calidad.
+
+## Video 6 — Prácticas de clase
+
+### 6.1 Prácticas
+**Pantalla:** se abre «Prácticas» con las dos prácticas disponibles.
+**Narración:** En Prácticas hay ejercicios listos para clase. Todos abren el mismo enunciado, sin crear cuentas, y cada navegador guarda sus respuestas.
+
+### 6.2 Nivel de un tanque
+**Pantalla:** se abre la práctica del tanque y se leen la situación y la pregunta.
+**Narración:** En la práctica del tanque, el patrón indica tres metros y al PLC llegan doce miliamperios. ¿Qué nivel mostrará el PLC?
+
+### 6.3 Responder antes de ver
+**Pantalla:** se escribe el nombre, el nivel, la diferencia y el razonamiento.
+**Narración:** Primero escribe tu respuesta y cómo la calculaste. El resultado solo se puede revelar después.
+
+### 6.4 Revelar el resultado
+**Pantalla:** clic en «Revelar resultado»; aparecen 2,50 m, −0,50 m y la explicación.
+**Narración:** Al revelar, la app muestra que el PLC indica dos coma cincuenta metros, medio metro por debajo del patrón, y te dice si tu respuesta coincide.
+
+### 6.5 Conclusión
+**Pantalla:** se escribe la conclusión.
+**Narración:** Termina con tu conclusión. Todo queda guardado en este navegador para retomarlo después.
+
+### 6.6 Calibración de un manómetro
+**Pantalla:** se abre la práctica del manómetro; se recorren la tabla y la gráfica.
+**Narración:** En la práctica del manómetro, compara la subida y la bajada y encuentra a qué presión se separan más.

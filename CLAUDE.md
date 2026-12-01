@@ -14,8 +14,8 @@ Stop before confirming «Eliminar» or «Archivar» on an instrument and before 
 
 ### Videos
 
-- Authorized flows: Primeros pasos (F1), Ensayo (F2 + F3), Calibración (F6), Señales (F7), Disponibilidad (F8).
+- Authorized flows: Primeros pasos (F1), Ensayo (F2 + F3), Calibración (F6), Señales (F7), Disponibilidad y OEE (F8), Prácticas (F9).
 - ElevenLabs credentials live in the project root `.env.local` (`ELEVEN_LABS_TOKEN`, `ELEVENLABS_VOICE_ID`; git-ignored). `manual/video/.env` also works and takes precedence. Never print, copy or commit them.
-- Pipeline (run from `manual/video/`, `PW_CORE` pointing to a playwright install and `CHROME` to a Chromium binary): `node voces.js` → `node grabar.js` (`SOLO=n` re-records one video) → `node montar.js` (MP4s in `salida/`).
+- Pipeline (run from `manual/video/`, `PW_CORE` pointing to a playwright install and `CHROME` to a Chromium binary): `node voces.js` → `node grabar.js` (`SOLO=n` re-records one video) → `node montar.js` (MP4s in `salida/`) → `node unificar.js` (single final video `salida/MetroLab_Manual_en_video.mp4` with cover, section title cards and closing).
 - Model `eleven_v4`. Narration never starts with "En este video".
 - Generated media (`manual/video/audio`, `grabacion`, `salida`) is not committed.
