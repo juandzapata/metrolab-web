@@ -91,6 +91,7 @@ Pantalla: Disponibilidad.
 2. Agregar paradas con duración, inicio opcional y motivo.
 3. Resultado: frase con el porcentaje, tiempos, cinta del turno (paradas a escala) y cálculo explicado.
 4. Errores: duración negativa, paradas que se solapan o que superan el tiempo planificado.
+5. «Continuar con OEE»: ciclo ideal (s, min o h por pieza), piezas producidas y buenas; disponibilidad, rendimiento, calidad y OEE con cálculo, cascada de pérdidas y capacidad programada; datos faltantes, G > N, división por cero y rendimiento > 100 %.
 
 ---
 

@@ -212,6 +212,12 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.getByText("Revisa los datos").waitFor();
   await arriba();
   await shot("F8-03-validacion");
+  await page.getByRole("button", { name: "Quitar parada 2" }).click();
+  await page.getByRole("button", { name: "Continuar con OEE" }).scrollIntoViewIfNeeded();
+  await shot("F8-04-continuar-con-oee", { el: page.getByRole("button", { name: "Continuar con OEE" }).locator("..") });
+  await page.getByRole("button", { name: "Continuar con OEE" }).click();
+  await page.getByRole("button", { name: /Cargar ejemplo 350/ }).click();
+  await shot("F8-05-oee", { el: page.locator("section[aria-labelledby=oee]") });
 
   await browser.close();
   console.log("Listo:", fs.readdirSync(OUT).length, "capturas");

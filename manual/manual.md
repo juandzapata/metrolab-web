@@ -215,6 +215,21 @@ Un transmisor convierte la magnitud física en una señal lineal (4–20 mA o 0�
 
    ![Validación de disponibilidad](capturas/F8-03-validacion.png)
 
+4. Con el resultado de disponibilidad a la vista, pulsa **«Continuar con OEE»**. La app reutiliza el tiempo planificado y las paradas que ya escribiste; «Editar las paradas» te lleva de vuelta a ellas.
+
+   ![Continuar con OEE](capturas/F8-04-continuar-con-oee.png)
+
+5. Escribe solo tres datos más: el **tiempo de ciclo ideal por pieza** (en s, min o h por pieza; se convierte a la unidad del turno), las **piezas producidas (N)** y las **piezas buenas a la primera (G)**. Verás por separado:
+   - **Disponibilidad** A = O/T: fracción del tiempo planificado en la que hubo operación.
+   - **Rendimiento** R = c·N/O: tiempo ideal de las piezas producidas frente al tiempo que la máquina operó.
+   - **Calidad** Q = G/N: piezas buenas a la primera; también muestra los rechazos o reprocesos.
+
+   Al final aparece el **OEE = A × R × Q**, con la comprobación c·G/T. Por ejemplo, con 480 min planificados, 60 min de parada, ciclo ideal de 1 min/pieza, 350 piezas y 336 buenas: A = 87,50 %, R = 83,33 %, Q = 96,00 % y OEE = 70,00 %. Las barras de **«Dónde se pierde el tiempo»** muestran cuánto se pierde por paradas, por rendimiento y por calidad, y la tarjeta **«Producción frente a capacidad programada»** compara las piezas fabricadas con las que cabían en el turno.
+
+   La app avisa si falta un dato, si las piezas buenas superan las producidas, si los conteos no son enteros, si una división sería por cero (sin piezas o sin tiempo operativo) o si el rendimiento supera el 100 %, lo que suele indicar un ciclo o una unidad mal escritos.
+
+   ![OEE](capturas/F8-05-oee.png)
+
 ---
 
 ## Preguntas frecuentes
