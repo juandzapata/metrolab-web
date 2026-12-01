@@ -3,6 +3,7 @@ import { useState } from "react";
 import { disponibilidad, fmt, parseNum, type Parada } from "@/lib/calc";
 import { Field, Icon, Num } from "@/components/ui";
 import { Eq, Frac, V } from "@/components/Math";
+import OEE from "@/components/OEE";
 
 type Fila = { duracion: string; inicio: string; motivo: string };
 const filaVacia = (): Fila => ({ duracion: "", inicio: "", motivo: "" });
@@ -132,7 +133,7 @@ export default function Disponibilidad() {
             </Field>
           </section>
 
-          <section className="panel p-5 sm:p-6">
+          <section id="paradas" className="panel scroll-mt-24 p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="h2">Paradas</h2>
               <button className="btn h-9" onClick={() => setFilas((fs) => [...fs, filaVacia()])}>
@@ -287,6 +288,8 @@ export default function Disponibilidad() {
           )}
         </div>
       </div>
+
+      {ok && <OEE T={plan!} O={r.operativo!} D={r.totalParadas!} unidad={unidad === "h" ? "h" : "min"} />}
     </div>
   );
 }
