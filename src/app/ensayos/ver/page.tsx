@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { comparar, estadisticas, fmt, type Comparacion, type Estadisticas } from "@/lib/calc";
 import { Icon, Magnitud, Num, fechaLarga, numeroEnsayo, tono } from "@/components/ui";
 import SeriesPlot from "@/components/SeriesPlot";
+import Incertidumbre from "@/components/Incertidumbre";
 import Ledger, { Fila, UA } from "@/components/Ledger";
 import { Eq, Frac, I, Sqrt, V } from "@/components/Math";
 
@@ -360,6 +361,8 @@ function Ver() {
           )}
         </section>
       )}
+
+      <Incertidumbre ensayoId={e.id!} st={st} unidad={u} guardado={e.presupuesto} resolucionInstrumento={inst?.resolucion} />
 
       <div>
         <button className="btn" onClick={() => setGuiada((g) => !g)} aria-expanded={guiada}>

@@ -163,6 +163,12 @@ export function mensajeLecturas(invalidos: LecturaInvalida[]): string | undefine
   return `Revisa las lecturas ${listaY(invalidos.map((x) => String(x.pos)))}: ${listaY(invalidos.map((x) => `“${x.texto}”`))} deben ser números.`;
 }
 
+/** Fixed number of decimals (keeps trailing zeros), for reported results such as 28,20 ± 0,24. */
+export function fmtFijo(n: number | undefined, decimales: number): string {
+  if (n === undefined || !Number.isFinite(n)) return "—";
+  return n.toLocaleString("es-CO", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+}
+
 export function fmt(n: number | undefined, decimales = 4, conSigno = false): string {
   if (n === undefined || !Number.isFinite(n)) return "—";
   return n.toLocaleString("es-CO", {

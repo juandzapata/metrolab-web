@@ -44,6 +44,7 @@ function Nuevo() {
   });
   // Errors are derived from the current values, so fixing a field clears its message immediately.
   const [intentado, setIntentado] = useState(false);
+  const [original, setOriginal] = useState<Ensayo>();
   const [guardando, setGuardando] = useState(false);
 
   // Prefill: copy of an existing test, or magnitude/unit of the chosen instrument.
@@ -51,6 +52,7 @@ function Nuevo() {
     if (desde) {
       db.ensayos.get(desde).then((e) => {
         if (!e) return;
+        setOriginal(e);
         setF({
           titulo: `${e.titulo} (copia)`,
           fecha: hoyISO(),
@@ -116,6 +118,7 @@ function Nuevo() {
       condiciones: f.condiciones.trim(),
       observaciones: f.observaciones.trim(),
       origenId: desde,
+      presupuesto: original?.presupuesto,
       creado: new Date().toISOString(),
     };
     setGuardando(true);

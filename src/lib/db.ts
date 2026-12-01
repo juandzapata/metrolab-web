@@ -61,6 +61,16 @@ export type Ensayo = {
   observaciones: string;
   origenId?: number; // set when the test is a modified copy of another
   creado: string;
+  presupuesto?: Presupuesto; // optional uncertainty budget settings (readings stay untouched)
+};
+
+/** Uncertainty budget inputs for a test, all in the test unit. Empty fields = source not used. */
+export type Presupuesto = {
+  resolucion?: number; // digital resolution d → d/√12
+  ucert?: number; // certificate expanded uncertainty
+  kcert?: number; // certificate coverage factor
+  certificado?: string; // certificate identification
+  k: number; // coverage factor for the reported result
 };
 
 export type PuntoCalibracion = { ref: number; ind: number; sentido: "subida" | "bajada"; obs: string };
@@ -205,6 +215,7 @@ export async function cargarEjemplos() {
         unidad: "°C",
         lecturas: [28.1, 28.3, 28.2, 28.4, 28.0],
         instrumentoId: ter,
+        presupuesto: { ucert: 0.2, kcert: 2, certificado: "Certificado TER-001 (ejemplo)", k: 2 },
         compararCon: "promedio",
         condiciones: "Lecturas tomadas cada minuto, puerta cerrada",
         observaciones: "",
