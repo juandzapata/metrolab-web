@@ -61,7 +61,7 @@ Un ensayo es una serie de lecturas de una magnitud, en el orden en que se tomaro
 
    ![Formulario con vista previa en vivo](capturas/F2-03-formulario-con-vista-previa.png)
 
-5. Si un valor no es un número, el formulario lo señala y no deja guardar hasta que lo corrijas.
+5. Si escribes mal una lectura, el formulario te dice cuál corregir, por ejemplo «Revisa la lectura 3: “abc” debe ser un número». Las demás lecturas se conservan y siguen apareciendo en la vista previa: corrige solo ese dato y guarda. El mensaje desaparece en cuanto lo corriges.
 
    ![Lectura no válida](capturas/F2-04-lectura-no-valida.png)
 
@@ -137,7 +137,7 @@ Compara la indicación del instrumento con un patrón en varios puntos del inter
 
    ![Lista de calibraciones](capturas/F6-01-lista-de-calibraciones.png)
 
-2. En **«Nueva calibración»**, elige el instrumento (completa la magnitud, la unidad y el intervalo con su rango), escribe el patrón y registra los **puntos de subida**: referencia x, indicación y y sentido. El error y − x aparece en cada fila.
+2. En **«Nueva calibración»**, elige el instrumento (completa la magnitud, la unidad y el intervalo con su rango) y escribe el patrón. Si el ejercicio fija un error máximo, escribe la **tolerancia ±** en la misma unidad; si la dejas vacía, solo se muestra el error. Luego registra los **puntos de subida**: referencia x, indicación y y sentido. El error y − x aparece en cada fila y, con tolerancia, también si el punto queda **dentro**, **en el límite** o **fuera**.
 
    ![Puntos de subida](capturas/F6-02-puntos-de-subida.png)
 
@@ -145,11 +145,11 @@ Compara la indicación del instrumento con un patrón en varios puntos del inter
 
    ![Recorrido de bajada y vista previa](capturas/F6-03-recorrido-de-bajada-y-vista-previa.png)
 
-4. Al guardar ves el resultado: la gráfica **«Indicación»** frente a la referencia con la recta ideal y = x, el **error máximo**, la **histéresis H** (la mayor diferencia entre subida y bajada en una misma referencia) y H en % del intervalo.
+4. Al guardar ves el resultado: la gráfica **«Indicación»** frente a la referencia con la recta ideal y = x, el **error máximo**, la **histéresis H** (la mayor diferencia entre subida y bajada en una misma referencia) y H en % del intervalo. Si hay tolerancia, el resumen cuenta cuántos puntos quedan dentro, en el límite y fuera. Por ejemplo, con ±0,10 bar, un error de −0,08 bar está dentro, +0,10 bar está justo en el límite y +0,12 bar está fuera. El signo se conserva: positivo si el instrumento indica más que el patrón y negativo si indica menos. La comparación usa el error observado, sin considerar la incertidumbre.
 
    ![Resultado de la calibración](capturas/F6-04-resultado.png)
 
-5. La vista **«Error»** amplía las diferencias alrededor de cero, en unidades o en % del intervalo.
+5. La vista **«Error»** amplía las diferencias alrededor de cero, en unidades o en % del intervalo, y dibuja las líneas de +tolerancia y −tolerancia cuando el ejercicio las tiene.
 
    ![Gráfica de error](capturas/F6-05-grafica-de-error.png)
 
@@ -157,7 +157,7 @@ Compara la indicación del instrumento con un patrón en varios puntos del inter
 
    ![Procedimiento de la calibración](capturas/F6-06-procedimiento.png)
 
-7. Abajo están los **datos originales** con error, corrección y % del intervalo de cada punto, y los **pares para histéresis**, que promedian las repeticiones por sentido. Una referencia medida en un solo sentido aparece como «pendiente».
+7. Abajo están los **datos originales** con error, corrección, % del intervalo y, si hay tolerancia, el estado de cada punto; y los **pares para histéresis**, que promedian las repeticiones por sentido. Una referencia medida en un solo sentido aparece como «pendiente».
 
    ![Tablas de la calibración](capturas/F6-07-tablas.png)
 

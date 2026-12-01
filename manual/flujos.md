@@ -38,7 +38,7 @@ Pantalla: Ensayos → Nuevo ensayo.
 3. Pegar las cinco lecturas con coma decimal y ver la vista previa en vivo (gráfica y estadísticos).
 4. Referencia opcional y «Comparar con» (promedio o una lectura).
 5. Condiciones y observaciones. «Guardar ensayo».
-6. Errores: título vacío y una lectura no numérica («no válidas: abc»).
+6. Errores: título vacío y una lectura no numérica («Revisa la lectura 3: “abc” debe ser un número»); se corrige solo ese dato y se guarda.
 
 ## F3. Analizar un ensayo
 
@@ -66,7 +66,7 @@ Pantalla: Instrumentos.
 ## F6. Calibración multipunto
 
 Pantalla: Calibraciones → Nueva calibración.
-1. Instrumento (MAN-001: completa magnitud, unidad e intervalo), patrón y condiciones.
+1. Instrumento (MAN-001: completa magnitud, unidad e intervalo), patrón, tolerancia ± opcional y condiciones.
 2. Tabla de puntos: referencia, indicación y sentido; el error aparece al escribir. «Cargar ejemplo del manómetro» y «Agregar recorrido de bajada».
 3. Vista previa en vivo. «Guardar calibración».
 4. Resultado: gráfica «Indicación» (con y = x) y «Error» (en unidades o % del intervalo), error máximo, histéresis H y H en % del intervalo.

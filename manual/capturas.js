@@ -134,6 +134,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.getByLabel("Título *").fill("Calibración del manómetro MAN-001");
   await page.getByLabel("Instrumento calibrado").selectOption({ label: "MAN-001 · Manómetro de carátula" });
   await page.getByLabel("Patrón utilizado").fill("Balanza de pesos muertos");
+  await page.getByLabel(/Tolerancia ±/).fill("0,10");
   await page.getByLabel("Referencia del punto 1").fill("0");
   await page.getByLabel("Indicación del punto 1").fill("0");
   await page.getByLabel("Referencia del punto 2").fill("5");
