@@ -93,6 +93,14 @@ Pantalla: Disponibilidad.
 4. Errores: duración negativa, paradas que se solapan o que superan el tiempo planificado.
 5. «Continuar con OEE»: ciclo ideal (s, min o h por pieza), piezas producidas y buenas; disponibilidad, rendimiento, calidad y OEE con cálculo, cascada de pérdidas y capacidad programada; datos faltantes, G > N, división por cero y rendimiento > 100 %.
 
+## F9. Prácticas de clase
+
+Pantalla: Prácticas.
+1. Lista con el estado de cada práctica en este navegador.
+2. Nivel de un tanque: datos, pregunta, respuesta del estudiante, «Revelar resultado» (2,50 m; −0,50 m), evaluación y explicación.
+3. Calibración de un manómetro: tabla y gráfica de subida y bajada, respuesta y explicación del estudiante, resultado (5 bar; 0,06 bar).
+4. Nombre, conclusión, guardado automático y «Empezar de nuevo».
+
 ---
 
 ## Videos propuestos (uno por flujo principal, 1 a 2 minutos)

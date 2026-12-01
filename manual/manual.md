@@ -230,6 +230,28 @@ Un transmisor convierte la magnitud física en una señal lineal (4–20 mA o 0�
 
    ![OEE](capturas/F8-05-oee.png)
 
+## 9. Prácticas de clase
+
+Ejercicios listos para usar en clase. Profesor y estudiantes abren la misma práctica en la misma dirección, sin crear cuentas: el enunciado y los datos son iguales para todos, y las respuestas y la conclusión de cada uno quedan guardadas en su navegador.
+
+1. Entra a **Prácticas** desde el menú. Cada práctica muestra si en ese navegador está sin empezar, en curso, con el resultado revelado o con conclusión.
+
+   ![Prácticas de clase](capturas/F9-01-practicas.png)
+
+2. **Nivel de un tanque.** Un transmisor de 4 a 20 mA mide el nivel de un tanque de 0 a 5 m. La pregunta es: «Si el patrón indica 3,00 m y al PLC llegan 12 mA, ¿qué nivel mostrará el PLC y cuánto difiere del patrón?». Escribe tu nombre (opcional), tu respuesta y cómo la calculaste. «Revelar resultado» se activa cuando hayas escrito el nivel.
+
+   ![Pregunta del tanque](capturas/F9-02-tanque-pregunta.png)
+
+3. Al revelar, la app muestra que el PLC indica **2,50 m**, es decir, **0,50 m por debajo** del patrón, y señala si tus valores coinciden. El procedimiento explica el cálculo, la gráfica marca lo que indica el patrón y lo que indica el PLC, y una pregunta invita a discutir qué revisar primero.
+
+   ![Resultado del tanque](capturas/F9-03-tanque-resultado.png)
+
+4. **Calibración de un manómetro.** Con las lecturas de subida y bajada del ejemplo, identifica a qué presión se da la mayor diferencia y explica cómo la encontraste usando la tabla y la gráfica. Al revelar, la tabla resalta el punto (5 bar, 0,06 bar) y muestra la diferencia en cada presión.
+
+   ![Práctica del manómetro](capturas/F9-04-manometro.png)
+
+5. Al final de cada práctica hay un espacio para la **conclusión**. Todo se guarda al instante en el navegador, así que puedes cerrar y volver. **«Empezar de nuevo»** borra tus respuestas de esa práctica en ese navegador, después de confirmar.
+
 ---
 
 ## Preguntas frecuentes

@@ -219,6 +219,26 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.getByRole("button", { name: /Cargar ejemplo 350/ }).click();
   await shot("F8-05-oee", { el: page.locator("section[aria-labelledby=oee]") });
 
+  // ===== F9 Prácticas de clase =====
+  await ir("/practicas");
+  await shot("F9-01-practicas");
+  await page.getByRole("link", { name: /Nivel de un tanque/ }).click();
+  await page.getByRole("heading", { name: "Pregunta" }).waitFor();
+  await page.getByLabel("Tu nombre (opcional)").fill("Ana Gómez");
+  await page.getByLabel("Nivel que mostrará el PLC (m)").fill("2,5");
+  await page.getByLabel(/Diferencia PLC − patrón/).fill("-0,5");
+  await page.getByLabel(/Cómo lo calculaste/).fill("12 mA es la mitad del intervalo de 4 a 20 mA, así que el PLC indica la mitad de 5 m.");
+  await shot("F9-02-tanque-pregunta", { full: true });
+  await page.getByRole("button", { name: "Revelar resultado" }).click();
+  await page.getByLabel("Conclusión").fill("El PLC indica 2,50 m, 0,50 m por debajo del patrón: al canal llegan 12 mA en lugar de 13,6 mA.");
+  await shot("F9-03-tanque-resultado", { el: page.locator("section[aria-labelledby=resultado]") });
+  await ir("/practicas/manometro");
+  await page.getByLabel(/Presión donde ocurre/).fill("5");
+  await page.getByLabel(/Diferencia entre subida y bajada/).fill("0,06");
+  await page.getByLabel(/Cómo la encontraste/).fill("En la tabla, a 5 bar la subida da 5,10 y la bajada 5,04; en la gráfica de error es donde más se separan las curvas.");
+  await page.getByRole("button", { name: "Revelar resultado" }).click();
+  await shot("F9-04-manometro", { full: true });
+
   await browser.close();
   console.log("Listo:", fs.readdirSync(OUT).length, "capturas");
 })().catch((e) => {

@@ -14,7 +14,7 @@ const SALIDA = path.join(MANUAL, "Manual_MetroLab.pdf");
 fs.mkdirSync(IMG, { recursive: true });
 
 // Color de cada sección: el tono de la magnitud con la que trabaja (como en la app).
-const TONOS = ["#0e1726", "#d2461c", "#d2461c", "#d2461c", "#2457d6", "#0a7f9e", "#946200", "#08775f"];
+const TONOS = ["#0e1726", "#d2461c", "#d2461c", "#d2461c", "#2457d6", "#0a7f9e", "#946200", "#08775f", "#2457d6"];
 
 // ---------- Markdown mínimo (solo lo que usa manual.md) ----------
 const inline = (t) =>
