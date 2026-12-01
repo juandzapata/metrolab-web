@@ -43,3 +43,12 @@ next-env.d.ts
 # local tooling
 /.claude/
 /.impeccable/
+
+# manual media (generated)
+/manual/video/audio/
+/manual/video/grabacion/
+/manual/video/salida/
+/manual/video/.perfil/
+/manual/video/escenas.json
+/manual/pdf/img/
+/manual/pdf/*.html

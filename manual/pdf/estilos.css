@@ -1,0 +1,102 @@
+/* Manual de MetroLab: misma identidad que la app (papel frío, tinta, filetes, un tono por magnitud). */
+:root {
+  --paper: #fbfcfd;
+  --paper-2: #f2f5f8;
+  --ink: #0e1726;
+  --ink-2: #3a4658;
+  --ink-3: #5d6a7d;
+  --rule: #dce1e8;
+  --rule-strong: #b9c2ce;
+  --tone: #0e1726;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: "Schibsted Grotesk", Helvetica, Arial, sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.55;
+  color: var(--ink-2);
+  font-variant-numeric: lining-nums;
+}
+strong { color: var(--ink); font-weight: 600; }
+sub { font-size: 0.7em; }
+
+/* ---------- Portada ---------- */
+@page { size: A4; }
+.portada {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  padding: 22mm 20mm;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.portada .top { display: flex; align-items: center; gap: 12px; font-size: 20pt; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+.portada .centro { margin-top: auto; margin-bottom: auto; }
+.portada .kick { margin: 0 0 6mm; font-size: 11pt; font-weight: 500; color: var(--ink-3); }
+.portada h1 { margin: 0; font-size: 44pt; line-height: 1.02; letter-spacing: -0.035em; color: var(--ink); font-weight: 600; max-width: 150mm; }
+.portada .sub { margin: 8mm 0 0; font-size: 12.5pt; line-height: 1.5; max-width: 130mm; color: var(--ink-2); }
+.portada .pie { display: flex; justify-content: space-between; font-size: 9.5pt; color: var(--ink-3); border-top: 1px solid var(--rule); padding-top: 5mm; }
+.portada .tonos { position: absolute; left: 0; right: 0; bottom: 0; height: 3.5mm; display: flex; }
+.portada .tonos i { flex: 1; }
+
+/* ---------- Índice ---------- */
+.indice { break-after: page; }
+.indice h2 { font-size: 22pt; letter-spacing: -0.025em; color: var(--ink); margin: 0 0 8mm; font-weight: 600; }
+.indice ol { list-style: none; margin: 0; padding: 0; }
+.indice li::before { content: none !important; }
+.indice .intro { margin-bottom: 12mm; font-size: 11.5pt; line-height: 1.55; color: var(--ink-2); max-width: 150mm; }
+.indice li { padding-left: 0 !important; display: flex; align-items: baseline; gap: 3mm; padding: 3mm 0; border-top: 1px solid var(--rule); font-size: 11.5pt; color: var(--ink); }
+.indice li:first-child { border-top: 0; }
+.indice .t { display: flex; align-items: baseline; gap: 4mm; }
+.indice .n { width: 8mm; font-weight: 600; color: var(--tone); font-size: 10pt; }
+.indice .dots { flex: 1; border-bottom: 1px dotted var(--rule-strong); transform: translateY(-3px); }
+.indice .p { font-weight: 600; min-width: 6mm; text-align: right; }
+
+/* ---------- Secciones ---------- */
+section.sec.flujo { break-before: page; }
+h2 {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 4mm;
+  margin: 8mm 0 4mm;
+  padding-top: 5mm;
+  border-top: 2.5px solid var(--tone);
+  font-size: 19pt;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--ink);
+  break-after: avoid;
+}
+section.flujo h2 { margin-top: 0; }
+h2 .n { font-size: 11pt; color: var(--tone); font-weight: 600; letter-spacing: 0; }
+/* Marcador invisible para localizar la página de cada sección. */
+h2 .marca { position: absolute; left: 0; top: 0; font-size: 3px; line-height: 1; color: #fff; }
+p { margin: 0 0 3mm; }
+ol, ul { margin: 0 0 4mm; padding-left: 0; list-style: none; counter-reset: paso; }
+ol > li { counter-increment: paso; position: relative; padding-left: 10mm; margin-bottom: 4mm; }
+ol > li::before {
+  content: counter(paso);
+  position: absolute; left: 0; top: 0.5mm;
+  width: 6mm; height: 6mm; border-radius: 50%;
+  background: color-mix(in oklab, var(--tone) 12%, white);
+  color: var(--tone); font-size: 8.5pt; font-weight: 600;
+  display: grid; place-items: center;
+}
+ul > li { position: relative; padding-left: 6mm; margin-bottom: 2mm; }
+ul > li::before { content: ""; position: absolute; left: 1mm; top: 2.6mm; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--tone); }
+li > p { margin-bottom: 2mm; }
+
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 3mm; }
+figcaption { margin-top: 1.8mm; font-size: 8.3pt; color: var(--ink-3); }
+
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 6mm; font-size: 9.2pt; break-inside: avoid; }
+th { text-align: left; font-weight: 500; color: var(--ink-3); font-size: 8.3pt; padding: 2mm 3mm 2mm 0; border-bottom: 1px solid var(--rule-strong); }
+td { padding: 2.2mm 3mm 2.2mm 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td:first-child { color: var(--ink); font-weight: 500; width: 38%; }
