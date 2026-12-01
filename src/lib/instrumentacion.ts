@@ -40,6 +40,20 @@ export function magnitudASenal(x: number, e: Escala): ResultadoEscala {
 
 // ---- Multipoint calibration ----
 
+export type EstadoTolerancia = "dentro" | "limite" | "fuera";
+
+/**
+ * Compares the observed error with a symmetric tolerance ±T (same unit).
+ * |E| equal to T (within floating-point noise, e.g. 5,10 − 5,00) counts as "on the limit".
+ */
+export function estadoTolerancia(error: number, tolerancia: number): EstadoTolerancia {
+  const t = Math.abs(tolerancia);
+  const d = Math.abs(error) - t;
+  const eps = 1e-9 * Math.max(1, t, Math.abs(error));
+  if (Math.abs(d) <= eps) return "limite";
+  return d < 0 ? "dentro" : "fuera";
+}
+
 export type Sentido = "subida" | "bajada";
 
 export type PuntoCal = {

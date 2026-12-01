@@ -1,11 +1,23 @@
 "use client";
 import { useState } from "react";
 import { fmt } from "@/lib/calc";
-import type { ResultadoCalibracion } from "@/lib/instrumentacion";
+import { estadoTolerancia, type EstadoTolerancia, type ResultadoCalibracion } from "@/lib/instrumentacion";
+
+const TOL: Record<EstadoTolerancia, { txt: string; cls: string }> = {
+  dentro: { txt: "Dentro", cls: "border-[color-mix(in_oklab,var(--ok)_35%,white)] bg-[color-mix(in_oklab,var(--ok)_8%,white)] text-ok" },
+  limite: { txt: "En el límite", cls: "border-[color-mix(in_oklab,var(--warn)_40%,white)] bg-[color-mix(in_oklab,var(--warn)_9%,white)] text-warn" },
+  fuera: { txt: "Fuera", cls: "border-[color-mix(in_oklab,var(--bad)_35%,white)] bg-[color-mix(in_oklab,var(--bad)_7%,white)] text-bad" },
+};
+
+/** Observed error vs. tolerance, as a small pill. */
+export function BadgeTolerancia({ error, tolerancia }: { error: number; tolerancia: number }) {
+  const t = TOL[estadoTolerancia(error, tolerancia)];
+  return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap ${t.cls}`}>{t.txt}</span>;
+}
 import XYPlot, { type SerieXY } from "./XYPlot";
 
 /** Charts for a calibration: indication vs reference (with y = x) and error vs reference. */
-export function GraficasCalibracion({ r, unidad, x0, x1, alto = 300 }: { r: ResultadoCalibracion; unidad: string; x0: number; x1: number; alto?: number }) {
+export function GraficasCalibracion({ r, unidad, x0, x1, tolerancia, alto = 300 }: { r: ResultadoCalibracion; unidad: string; x0: number; x1: number; tolerancia?: number; alto?: number }) {
   const [vista, setVista] = useState<"ind" | "err">("ind");
   const [pct, setPct] = useState(false);
   const span = Math.abs(x1 - x0);
@@ -29,10 +41,10 @@ export function GraficasCalibracion({ r, unidad, x0, x1, alto = 300 }: { r: Resu
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1.5" role="group" aria-label="Vista de la gráfica">
-          <button className="chip whitespace-nowrap" aria-pressed={vista === "ind"} onClick={() => setVista("ind")}>
+          <button type="button" className="chip whitespace-nowrap" aria-pressed={vista === "ind"} onClick={() => setVista("ind")}>
             Indicación
           </button>
-          <button className="chip whitespace-nowrap" aria-pressed={vista === "err"} onClick={() => setVista("err")}>
+          <button type="button" className="chip whitespace-nowrap" aria-pressed={vista === "err"} onClick={() => setVista("err")}>
             Error
           </button>
         </div>
@@ -45,7 +57,19 @@ export function GraficasCalibracion({ r, unidad, x0, x1, alto = 300 }: { r: Resu
       </div>
       <XYPlot
         series={series.filter((s) => s.puntos.length)}
-        guias={vista === "ind" ? [{ tipo: "diagonal" }] : [{ tipo: "horizontal", y: 0, etiqueta: "error cero" }]}
+        guias={
+          vista === "ind"
+            ? [{ tipo: "diagonal" }]
+            : [
+                { tipo: "horizontal", y: 0, etiqueta: "error cero" },
+                ...(tolerancia
+                  ? ([1, -1].map((sg) => {
+                      const t = pct && span > 0 ? (100 * tolerancia) / span : tolerancia;
+                      return { tipo: "horizontal", y: sg * t, etiqueta: `${sg > 0 ? "+" : "−"}tolerancia ${fmt(t, 4)} ${uE === "% del intervalo" ? "%" : uE}` };
+                    }) as { tipo: "horizontal"; y: number; etiqueta: string }[])
+                  : []),
+              ]
+        }
         ejeX={`Referencia (${unidad})`}
         ejeY={vista === "ind" ? `Indicación (${unidad})` : `Error (${uE})`}
         etiqueta={vista === "ind" ? "Indicación del instrumento frente al valor de referencia" : "Error de indicación frente al valor de referencia"}
@@ -61,8 +85,9 @@ export function GraficasCalibracion({ r, unidad, x0, x1, alto = 300 }: { r: Resu
 }
 
 /** Hysteresis summary: H, where it happens, and its share of the interval. */
-export function ResumenCalibracion({ r, unidad }: { r: ResultadoCalibracion; unidad: string }) {
+export function ResumenCalibracion({ r, unidad, tolerancia }: { r: ResultadoCalibracion; unidad: string; tolerancia?: number }) {
   const e = r.errorMaxAbs;
+  const cuenta = (est: EstadoTolerancia) => (tolerancia ? r.puntos.filter((p) => estadoTolerancia(p.error, tolerancia) === est).length : 0);
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
       <div>
@@ -92,6 +117,19 @@ export function ResumenCalibracion({ r, unidad }: { r: ResultadoCalibracion; uni
           {r.histeresisPct !== undefined && <span className="ml-1 text-sm text-ink-3">%</span>}
         </dd>
       </div>
+      {tolerancia ? (
+        <div className="col-span-full rounded-xl bg-paper-2 px-4 py-3 text-[13.5px] text-ink-2">
+          <p>
+            <span className="font-medium text-ink">
+              Tolerancia ±{fmt(tolerancia, 6)} {unidad}:
+            </span>{" "}
+            {cuenta("dentro")} dentro · {cuenta("limite")} en el límite · {cuenta("fuera")} fuera
+          </p>
+          <p className="mt-1 text-[12.5px] text-ink-3">
+            Se compara el error observado de cada punto con la tolerancia del ejercicio, sin considerar la incertidumbre. El signo indica si el instrumento mide por encima (+) o por debajo (−) del patrón.
+          </p>
+        </div>
+      ) : null}
       {r.histeresis === undefined && (
         <p className="col-span-full text-[13px] text-ink-3">
           La histéresis necesita al menos una referencia medida en subida y en bajada.

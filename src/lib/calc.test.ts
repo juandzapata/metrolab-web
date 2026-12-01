@@ -7,6 +7,7 @@ import {
   estadisticas,
   estadoCalibracion,
   fmt,
+  mensajeLecturas,
   parseLecturas,
   sumarMeses,
 } from "./calc.ts";
@@ -71,7 +72,18 @@ test("disponibilidad: validaciones", () => {
 test("parseLecturas con coma o punto decimal", () => {
   assert.deepEqual(parseLecturas("28,1 / 28,3 / 28,2").valores, [28.1, 28.3, 28.2]);
   assert.deepEqual(parseLecturas("28.1, 28.3\n28.2").valores, [28.1, 28.3, 28.2]);
-  assert.deepEqual(parseLecturas("1;2;abc").invalidos, ["abc"]);
+  assert.deepEqual(parseLecturas("1;2;abc").invalidos, [{ pos: 3, texto: "abc" }]);
+});
+
+test("mensaje de lectura mal escrita indica posición y valor", () => {
+  const r = parseLecturas("28,1\n28,3\nabc\n28,4");
+  assert.deepEqual(r.valores, [28.1, 28.3, 28.4]);
+  assert.equal(mensajeLecturas(r.invalidos), "Revisa la lectura 3: “abc” debe ser un número.");
+  assert.equal(
+    mensajeLecturas(parseLecturas("x 1 2 y 3 z").invalidos),
+    "Revisa las lecturas 1, 4 y 6: “x”, “y” y “z” deben ser números.",
+  );
+  assert.equal(mensajeLecturas([]), undefined);
 });
 
 test("fechas de calibración", () => {

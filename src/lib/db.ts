@@ -76,6 +76,7 @@ export type Calibracion = {
   unidad: string;
   x0: number; // calibrated interval
   x1: number;
+  tolerancia?: number; // ±T in the calibration unit; empty = only show the error
   condiciones: string;
   observaciones: string;
   puntos: PuntoCalibracion[]; // original order kept
@@ -232,6 +233,7 @@ export async function cargarEjemplos() {
       unidad: "bar",
       x0: 0,
       x1: 10,
+      tolerancia: 0.1,
       condiciones: "21 °C",
       observaciones: "",
       puntos: [

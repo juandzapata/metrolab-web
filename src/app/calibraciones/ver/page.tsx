@@ -8,7 +8,7 @@ import { fmt } from "@/lib/calc";
 import { calibracion } from "@/lib/instrumentacion";
 import { Icon, Magnitud, fechaLarga, tono } from "@/components/ui";
 import { Eq, Frac, I, V } from "@/components/Math";
-import { GraficasCalibracion, ResumenCalibracion } from "@/components/CalibracionVista";
+import { BadgeTolerancia, GraficasCalibracion, ResumenCalibracion } from "@/components/CalibracionVista";
 
 function Ver() {
   const id = Number(useSearchParams().get("id")) || 0;
@@ -56,7 +56,13 @@ function Ver() {
               </Link>
             )}
           </div>
-          {c.patron && <p className="mt-1.5 text-[14px] text-ink-3">Patrón: {c.patron}</p>}
+          {(c.patron || c.tolerancia) && (
+            <p className="mt-1.5 text-[14px] text-ink-3">
+              {c.patron && <>Patrón: {c.patron}</>}
+              {c.patron && c.tolerancia ? " · " : ""}
+              {c.tolerancia ? <>Tolerancia del ejercicio: ±{fmt(c.tolerancia, 6)} {u}</> : null}
+            </p>
+          )}
           {c.origenId && (
             <p className="mt-1.5 text-[14px] text-ink-3">
               Copia modificada de{" "}
@@ -77,9 +83,9 @@ function Ver() {
       </header>
 
       <section className="panel p-5 sm:p-6">
-        <GraficasCalibracion r={r} unidad={u} x0={c.x0} x1={c.x1} />
+        <GraficasCalibracion r={r} unidad={u} x0={c.x0} x1={c.x1} tolerancia={c.tolerancia} />
         <div className="mt-5 border-t border-rule pt-5">
-          <ResumenCalibracion r={r} unidad={u} />
+          <ResumenCalibracion r={r} unidad={u} tolerancia={c.tolerancia} />
         </div>
       </section>
 
@@ -139,6 +145,7 @@ function Ver() {
                   <th className="py-2 text-right font-normal">Error ({u})</th>
                   <th className="py-2 text-right font-normal">Corrección ({u})</th>
                   {span > 0 && <th className="py-2 text-right font-normal">% intervalo</th>}
+                  {c.tolerancia ? <th className="py-2 pl-3 text-left font-normal">Frente a ±{fmt(c.tolerancia, 6)}</th> : null}
                 </tr>
               </thead>
               <tbody className="num">
@@ -151,6 +158,11 @@ function Ver() {
                     <td className="py-2 text-right text-tone">{fmt(p.error, 6, true)}</td>
                     <td className="py-2 text-right">{fmt(p.correccion, 6, true)}</td>
                     {span > 0 && <td className="py-2 text-right text-ink-3">{fmt(p.pctIntervalo, 3, true)}</td>}
+                    {c.tolerancia ? (
+                      <td className="py-2 pl-3 font-sans">
+                        <BadgeTolerancia error={p.error} tolerancia={c.tolerancia} />
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>

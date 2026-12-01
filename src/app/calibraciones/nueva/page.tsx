@@ -7,10 +7,10 @@ import { db, MAGNITUDES, type Calibracion } from "@/lib/db";
 import { fmt, hoyISO, parseNum } from "@/lib/calc";
 import { calibracion, type PuntoCal } from "@/lib/instrumentacion";
 import { Field, Icon, tono } from "@/components/ui";
-import { GraficasCalibracion, ResumenCalibracion } from "@/components/CalibracionVista";
+import { BadgeTolerancia, GraficasCalibracion, ResumenCalibracion } from "@/components/CalibracionVista";
 
 type Fila = { ref: string; ind: string; sentido: "subida" | "bajada"; obs: string };
-type Form = { titulo: string; fecha: string; instrumentoId: string; patron: string; magnitud: string; unidad: string; x0: string; x1: string; condiciones: string; observaciones: string };
+type Form = { titulo: string; fecha: string; instrumentoId: string; patron: string; magnitud: string; unidad: string; x0: string; x1: string; tolerancia: string; condiciones: string; observaciones: string };
 
 const txt = (n?: number) => (n === undefined ? "" : fmt(n, 10).replace(/\./g, ""));
 const vacia = (sentido: Fila["sentido"] = "subida"): Fila => ({ ref: "", ind: "", sentido, obs: "" });
@@ -30,7 +30,7 @@ function Nueva() {
   const desde = Number(params.get("desde")) || undefined;
   const instParam = params.get("instrumento") ?? "";
   const instrumentos = useLiveQuery(() => db.instrumentos.orderBy("codigo").toArray());
-  const [f, setF] = useState<Form>({ titulo: "", fecha: hoyISO(), instrumentoId: instParam, patron: "", magnitud: "", unidad: "", x0: "", x1: "", condiciones: "", observaciones: "" });
+  const [f, setF] = useState<Form>({ titulo: "", fecha: hoyISO(), instrumentoId: instParam, patron: "", magnitud: "", unidad: "", x0: "", x1: "", tolerancia: "", condiciones: "", observaciones: "" });
   const [filas, setFilas] = useState<Fila[]>([vacia(), vacia(), vacia()]);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
@@ -45,7 +45,7 @@ function Nueva() {
     if (desde) {
       db.calibraciones.get(desde).then((c) => {
         if (!c) return;
-        setF({ titulo: `${c.titulo} (copia)`, fecha: hoyISO(), instrumentoId: c.instrumentoId?.toString() ?? "", patron: c.patron, magnitud: c.magnitud, unidad: c.unidad, x0: txt(c.x0), x1: txt(c.x1), condiciones: c.condiciones, observaciones: c.observaciones });
+        setF({ titulo: `${c.titulo} (copia)`, fecha: hoyISO(), instrumentoId: c.instrumentoId?.toString() ?? "", patron: c.patron, magnitud: c.magnitud, unidad: c.unidad, x0: txt(c.x0), x1: txt(c.x1), tolerancia: txt(c.tolerancia), condiciones: c.condiciones, observaciones: c.observaciones });
         setFilas(c.puntos.map((p) => ({ ref: txt(p.ref), ind: txt(p.ind), sentido: p.sentido, obs: p.obs })));
       });
     } else if (instParam && instrumentos) desdeInstrumento(instParam);
@@ -55,6 +55,8 @@ function Nueva() {
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
   const setFila = (i: number, k: keyof Fila, v: string) => setFilas((fs) => fs.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
 
+  const tol = parseNum(f.tolerancia);
+  const tolOk = tol !== undefined && !Number.isNaN(tol) && tol > 0 ? tol : undefined;
   const x0 = parseNum(f.x0);
   const x1 = parseNum(f.x1);
   const puntos: PuntoCal[] = filas.flatMap((x) => {
@@ -78,6 +80,7 @@ function Nueva() {
     if (x0 === undefined || Number.isNaN(x0)) err.x0 = "Escribe un número.";
     if (x1 === undefined || Number.isNaN(x1)) err.x1 = "Escribe un número.";
     if (x0 !== undefined && x1 !== undefined && x0 === x1) err.x1 = "El intervalo no puede tener amplitud cero.";
+    if (tol !== undefined && !(tol > 0)) err.tolerancia = "Escribe un número mayor que cero o deja el campo vacío.";
     const malas = filas.map((x, i) => ({ x, i })).filter(({ x }) => (x.ref.trim() || x.ind.trim()) && (Number.isNaN(parseNum(x.ref) ?? NaN) || Number.isNaN(parseNum(x.ind) ?? NaN)));
     if (malas.length) err.puntos = `Revisa las filas ${malas.map((m) => m.i + 1).join(", ")}: referencia e indicación deben ser números.`;
     else if (!puntos.length) err.puntos = "Registra al menos un punto con referencia e indicación.";
@@ -92,6 +95,7 @@ function Nueva() {
       unidad: f.unidad.trim(),
       x0: x0!,
       x1: x1!,
+      tolerancia: tolOk,
       condiciones: f.condiciones.trim(),
       observaciones: f.observaciones.trim(),
       puntos: puntos.map((p) => ({ ...p, obs: p.obs ?? "" })),
@@ -155,6 +159,14 @@ function Nueva() {
         <Field label={`Hasta${f.unidad ? ` (${f.unidad})` : ""} *`} error={errores.x1}>
           <input className="input num" inputMode="decimal" value={f.x1} onChange={set("x1")} aria-invalid={!!errores.x1} />
         </Field>
+        <Field
+          label={`Tolerancia ±${f.unidad ? ` (${f.unidad})` : ""} (opcional)`}
+          error={errores.tolerancia}
+          hint="Error máximo que permite el ejercicio. Si lo dejas vacío, solo se muestra el error."
+          className="sm:col-span-2"
+        >
+          <input className="input num" inputMode="decimal" value={f.tolerancia} onChange={set("tolerancia")} aria-invalid={!!errores.tolerancia} placeholder="Ejemplo: 0,10" />
+        </Field>
         <Field label="Condiciones (opcional)" className="sm:col-span-2">
           <input className="input" value={f.condiciones} onChange={set("condiciones")} placeholder="Ejemplo: 21 °C, 50 % HR" />
         </Field>
@@ -167,7 +179,7 @@ function Nueva() {
         <section className="panel min-w-0 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="h2">Puntos de calibración</h2>
-            <button type="button" className="btn btn-quiet h-8 text-[13px]" onClick={() => { setFilas(EJEMPLO); setF((p) => ({ ...p, magnitud: p.magnitud || "Presión", unidad: p.unidad || "bar", x0: p.x0 || "0", x1: p.x1 || "10" })); }}>
+            <button type="button" className="btn btn-quiet h-8 text-[13px]" onClick={() => { setFilas(EJEMPLO); setF((p) => ({ ...p, magnitud: p.magnitud || "Presión", unidad: p.unidad || "bar", x0: p.x0 || "0", x1: p.x1 || "10", tolerancia: p.tolerancia || "0,10" })); }}>
               Cargar ejemplo del manómetro
             </button>
           </div>
@@ -179,7 +191,8 @@ function Nueva() {
                   <th className="py-2 font-normal">Referencia x</th>
                   <th className="py-2 font-normal">Indicación y</th>
                   <th className="py-2 font-normal">Sentido</th>
-                  <th className="py-2 font-normal whitespace-nowrap">E = y − x</th>
+                  <th className="py-2 pr-3 font-normal whitespace-nowrap">E = y − x</th>
+                  {tolOk && <th className="py-2 font-normal">Tolerancia</th>}
                   <th className="w-10" />
                 </tr>
               </thead>
@@ -204,6 +217,7 @@ function Nueva() {
                         </select>
                       </td>
                       <td className="num py-1.5 text-tone">{ok ? fmt(ii! - rr!, 6, true) : "—"}</td>
+                      {tolOk && <td className="py-1.5">{ok ? <BadgeTolerancia error={ii! - rr!} tolerancia={tolOk} /> : null}</td>}
                       <td className="py-1.5 text-right">
                         <button type="button" className="btn btn-quiet h-9 w-9 px-0 text-bad" aria-label={`Quitar punto ${i + 1}`} onClick={() => setFilas((fs) => fs.filter((_, j) => j !== i))}>
                           <Icon name="trash" className="h-4 w-4" />
@@ -232,9 +246,9 @@ function Nueva() {
             <h2 className="mb-3 text-[13px] font-medium text-ink-3">Vista previa en vivo</h2>
             {r ? (
               <>
-                <GraficasCalibracion r={r} unidad={f.unidad || "—"} x0={x0!} x1={x1!} alto={240} />
+                <GraficasCalibracion r={r} unidad={f.unidad || "—"} x0={x0!} x1={x1!} tolerancia={tolOk} alto={240} />
                 <div className="mt-4 border-t border-rule pt-4">
-                  <ResumenCalibracion r={r} unidad={f.unidad} />
+                  <ResumenCalibracion r={r} unidad={f.unidad} tolerancia={tolOk} />
                 </div>
               </>
             ) : (

@@ -1,7 +1,7 @@
 // Reference values from "Guía de integración de cálculos para MetroLab Web" v3.0.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calibracion, magnitudASenal, senalAMagnitud, type Escala, type PuntoCal } from "./instrumentacion.ts";
+import { calibracion, estadoTolerancia, magnitudASenal, senalAMagnitud, type Escala, type PuntoCal } from "./instrumentacion.ts";
 
 const near = (a: number | undefined, b: number, tol = 1e-9) =>
   assert.ok(a !== undefined && Math.abs(a - b) < tol, `${a} ≈ ${b}`);
@@ -78,4 +78,12 @@ test("calibración: repeticiones promediadas y puntos sin pareja", () => {
   assert.equal(r.pares[0].nSubida, 2);
   near(r.histeresis, 0.15);
   assert.deepEqual(r.pendientes, [8]);
+});
+
+test("tolerancia ±0,10 bar: dentro, en el límite y fuera conservando el signo", () => {
+  assert.equal(estadoTolerancia(-0.08, 0.1), "dentro");
+  assert.equal(estadoTolerancia(5.1 - 5.0, 0.1), "limite"); // 0,0999999… por redondeo binario
+  assert.equal(estadoTolerancia(-0.1, 0.1), "limite");
+  assert.equal(estadoTolerancia(0.12, 0.1), "fuera");
+  assert.equal(estadoTolerancia(-0.12, 0.1), "fuera");
 });

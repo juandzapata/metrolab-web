@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, MAGNITUDES, ESTADOS_OPERATIVOS, type Ensayo } from "@/lib/db";
-import { estadisticas, fmt, hoyISO, parseLecturas, parseNum } from "@/lib/calc";
+import { estadisticas, fmt, hoyISO, mensajeLecturas, parseLecturas, parseNum } from "@/lib/calc";
 import { Field, Icon, Magnitud, tono } from "@/components/ui";
 import SeriesPlot from "@/components/SeriesPlot";
 import Ledger from "@/components/Ledger";
@@ -42,7 +42,8 @@ function Nuevo() {
     condiciones: "",
     observaciones: "",
   });
-  const [errores, setErrores] = useState<Partial<Record<keyof Form, string>>>({});
+  // Errors are derived from the current values, so fixing a field clears its message immediately.
+  const [intentado, setIntentado] = useState(false);
   const [guardando, setGuardando] = useState(false);
 
   // Prefill: copy of an existing test, or magnitude/unit of the chosen instrument.
@@ -85,18 +86,21 @@ function Nuevo() {
     setF((p) => ({ ...p, instrumentoId: v, ...(i ? { magnitud: i.magnitud, unidad: i.unidad } : {}) }));
   }
 
+  const validacion: Partial<Record<keyof Form, string>> = {};
+  if (!f.titulo.trim()) validacion.titulo = "Escribe un título.";
+  if (!f.fecha) validacion.fecha = "Indica la fecha.";
+  if (!f.magnitud) validacion.magnitud = "Selecciona la magnitud.";
+  if (!f.unidad.trim()) validacion.unidad = "Indica la unidad.";
+  if (invalidos.length) validacion.lecturas = mensajeLecturas(invalidos);
+  else if (!valores.length) validacion.lecturas = "Ingresa al menos una lectura.";
+  if (Number.isNaN(referencia)) validacion.referencia = "Escribe un número.";
+  // Before the first save attempt only typing mistakes in the readings are flagged.
+  const errores: typeof validacion = intentado ? validacion : { lecturas: invalidos.length ? validacion.lecturas : undefined };
+
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
-    const err: typeof errores = {};
-    if (!f.titulo.trim()) err.titulo = "Escribe un título.";
-    if (!f.fecha) err.fecha = "Indica la fecha.";
-    if (!f.magnitud) err.magnitud = "Selecciona la magnitud.";
-    if (!f.unidad.trim()) err.unidad = "Indica la unidad.";
-    if (invalidos.length) err.lecturas = `Revisa estos valores: ${invalidos.join(", ")}`;
-    else if (!valores.length) err.lecturas = "Ingresa al menos una lectura.";
-    if (Number.isNaN(referencia)) err.referencia = "Escribe un número.";
-    setErrores(err);
-    if (Object.keys(err).length) return;
+    setIntentado(true);
+    if (Object.values(validacion).some(Boolean)) return;
 
     const comparar = f.compararCon === "promedio" ? "promedio" : Number(f.compararCon);
     const ensayo: Ensayo = {
@@ -211,7 +215,11 @@ function Nuevo() {
                 <span className={`h-2 w-2 rounded-full ${valores.length ? "bg-tone" : "bg-rule-strong"}`} aria-hidden />
                 {valores.length} {valores.length === 1 ? "lectura válida" : "lecturas válidas"}
               </span>
-              {invalidos.length > 0 && <span className="text-bad">· no válidas: {invalidos.join(", ")}</span>}
+              {invalidos.length > 0 && (
+                <span className="text-bad">
+                  · {invalidos.length === 1 ? "por corregir: lectura" : "por corregir: lecturas"} {invalidos.map((x) => x.pos).join(", ")}
+                </span>
+              )}
             </p>
 
             <Field label={`Valor de referencia (opcional)${f.unidad ? ` (${f.unidad})` : ""}`} error={errores.referencia} hint="Valor del patrón o valor convencional, si el ejercicio lo incluye.">

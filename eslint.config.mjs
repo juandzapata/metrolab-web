@@ -18,6 +18,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "manual/**", // Node tooling scripts for the user manual (CommonJS)
     ],
   },
 ];

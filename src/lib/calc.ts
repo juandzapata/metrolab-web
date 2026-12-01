@@ -63,7 +63,7 @@ export function disponibilidad(planificado: number, paradas: Parada[]): Resultad
   if (!(planificado > 0)) errores.push("El tiempo planificado debe ser un número mayor que cero.");
 
   paradas.forEach((p, i) => {
-    if (!Number.isFinite(p.duracion)) errores.push(`Parada ${i + 1}: escriba la duración.`);
+    if (!Number.isFinite(p.duracion)) errores.push(`Parada ${i + 1}: escribe la duración.`);
     else if (p.duracion < 0) errores.push(`Parada ${i + 1}: la duración no puede ser negativa.`);
     if (p.inicio === undefined) return;
     if (!Number.isFinite(p.inicio) || p.inicio < 0)
@@ -136,17 +136,31 @@ export function parseNum(s: string): number | undefined {
  * Parses a list of readings separated by newlines, spaces, ";" or "/".
  * If the text uses "." as decimal mark, "," is treated as a separator too.
  */
-export function parseLecturas(texto: string): { valores: number[]; invalidos: string[] } {
+export type LecturaInvalida = { pos: number; texto: string }; // pos: 1-based position among all readings typed
+
+export function parseLecturas(texto: string): { valores: number[]; invalidos: LecturaInvalida[] } {
   const sep = texto.includes(".") ? /[\s;/|,]+/ : /[\s;/|]+/;
   const valores: number[] = [];
-  const invalidos: string[] = [];
-  for (const tok of texto.split(sep).filter(Boolean)) {
-    const v = parseNum(tok);
-    if (v === undefined) continue;
-    if (Number.isNaN(v)) invalidos.push(tok);
-    else valores.push(v);
-  }
+  const invalidos: LecturaInvalida[] = [];
+  texto
+    .split(sep)
+    .filter(Boolean)
+    .forEach((tok, i) => {
+      const v = parseNum(tok);
+      if (v === undefined) return;
+      if (Number.isNaN(v)) invalidos.push({ pos: i + 1, texto: tok });
+      else valores.push(v);
+    });
   return { valores, invalidos };
+}
+
+const listaY = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}`);
+
+/** "Revisa la lectura 3: “abc” debe ser un número." (or the plural form for several). */
+export function mensajeLecturas(invalidos: LecturaInvalida[]): string | undefined {
+  if (!invalidos.length) return undefined;
+  if (invalidos.length === 1) return `Revisa la lectura ${invalidos[0].pos}: “${invalidos[0].texto}” debe ser un número.`;
+  return `Revisa las lecturas ${listaY(invalidos.map((x) => String(x.pos)))}: ${listaY(invalidos.map((x) => `“${x.texto}”`))} deben ser números.`;
 }
 
 export function fmt(n: number | undefined, decimales = 4, conSigno = false): string {
