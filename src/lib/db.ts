@@ -108,11 +108,23 @@ export type ConfigSenal = {
   creado: string;
 };
 
+/** A student's work on a built-in class practice (one per practice per browser). */
+export type Practica = {
+  plantilla: "tanque" | "manometro"; // primary key: one per practice per browser
+  estudiante: string;
+  respuestas: Record<string, string>; // raw text as typed, so nothing is lost
+  revelado: boolean;
+  conclusion: string;
+  creado: string;
+  actualizado: string;
+};
+
 export const db = new Dexie("metrolab") as Dexie & {
   instrumentos: EntityTable<Instrumento, "id">;
   ensayos: EntityTable<Ensayo, "id">;
   calibraciones: EntityTable<Calibracion, "id">;
   senales: EntityTable<ConfigSenal, "id">;
+  practicas: EntityTable<Practica, "plantilla">;
 };
 
 db.version(1).stores({
@@ -123,6 +135,10 @@ db.version(1).stores({
 db.version(2).stores({
   calibraciones: "++id, instrumentoId, fecha, origenId",
   senales: "++id",
+});
+// v3 adds class practices; existing records are untouched.
+db.version(3).stores({
+  practicas: "plantilla",
 });
 
 export function conProximaCalibracion(i: Instrumento): Instrumento {

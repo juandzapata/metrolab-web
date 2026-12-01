@@ -11,6 +11,7 @@ import Ledger from "@/components/Ledger";
 const MUESTRA = [28.1, 28.3, 28.2, 28.4, 28.0];
 
 const ENTRADAS = [
+  { href: "/practicas", titulo: "Prácticas de clase", texto: "Ejercicios listos para clase: predice, revela el resultado y escribe tu conclusión." },
   { href: "/ensayos/nuevo", titulo: "Nuevo ensayo", texto: "Registrar lecturas y verlas convertirse en análisis mientras escribes." },
   { href: "/instrumentos", titulo: "Instrumentos", texto: "Fichas, calibraciones y los ensayos en los que se usó cada uno." },
   { href: "/disponibilidad", titulo: "Disponibilidad", texto: "Tiempo planificado, paradas y el porcentaje que queda disponible." },

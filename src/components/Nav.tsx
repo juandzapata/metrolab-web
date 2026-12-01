@@ -5,6 +5,7 @@ import { Icon } from "./ui";
 
 const LINKS = [
   { href: "/", label: "Inicio" },
+  { href: "/practicas", label: "Prácticas" },
   { href: "/ensayos", label: "Ensayos" },
   { href: "/calibraciones", label: "Calibraciones" },
   { href: "/instrumentos", label: "Instrumentos" },
